@@ -109,6 +109,10 @@ object ReferenceWords {
         en("linje", "-n -r -rna", "linjen linjer linjerna", R),
         en("bakelse", "-n -r -rna", "bakelsen bakelser bakelserna", R),
         en("bibliotekarie", "-n -r -rna", "bibliotekarien bibliotekarier bibliotekarierna", R),
+        en(
+            "bibliotekarie", "-n -r -rna", "bibliotekarien bibliotekarier bibliotekarierna", R,
+            text = "en bibliotekarie (-n, -r, -rna)",
+        ),
 
         // group 5: -n
         ett("konto", "-t -n -na", "kontot konton kontona", N),
@@ -129,7 +133,7 @@ object ReferenceWords {
         ett("bekymmer", "-ret - -ren", "bekymret bekymmer bekymren", UNCHANGED_ETT),
         ett(
             "fenomen", "-et - -en", "fenomenet fenomen fenomenen", UNCHANGED_ETT,
-            text = "ett fenomen (-et, -, -en)", prefix = "ett", formsNeedReview = true,
+            text = "ett fenomen (-et, -, -en)", formsNeedReview = true,
         ),
 
         // group 6b: unchanged en-words
