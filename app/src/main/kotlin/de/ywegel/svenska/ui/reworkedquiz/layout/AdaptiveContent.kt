@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Dp
  * keyboard open, every phone is compact.
  *
  * @param compact The layout below the lowest tier.
- * @param tiers Ordered from the lowest to the highest [HeightTier.minHeight].
+ * @param tiers Ordered from the lowest to the highest needed height.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -32,11 +32,18 @@ fun <T> AdaptiveContent(
         val keyboardStillToCome =
             WindowInsets.imeAnimationTarget.getBottom(density) - WindowInsets.ime.getBottom(density)
         val settledHeight = maxHeight - with(density) { keyboardStillToCome.toDp() }
-        // Larger text needs more room for the same content
-        val layout = tiers.lastOrNull { settledHeight >= it.minHeight * density.fontScale }?.layout ?: compact
+        val layout = tiers.lastOrNull { settledHeight >= it.neededHeight(density.fontScale) }?.layout ?: compact
         content(layout)
     }
 }
 
-/** A layout that is used once the content area is at least [minHeight] high. */
-data class HeightTier<T>(val minHeight: Dp, val layout: T)
+/**
+ * A layout that is used once the content area has the height it needs.
+ *
+ * @param fixedHeight The part of the needed height that stays the same with any font scale, like paddings and gaps.
+ * @param textHeight The part taken by text at font scale 1, which grows with a larger font.
+ */
+data class HeightTier<T>(val layout: T, val fixedHeight: Dp, val textHeight: Dp) {
+    // Scaling only the text keeps larger fonts from dropping a layout that still fits
+    fun neededHeight(fontScale: Float): Dp = fixedHeight + textHeight * fontScale
+}

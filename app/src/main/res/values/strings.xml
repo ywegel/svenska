@@ -608,4 +608,12 @@
     <string name="reworkedQuiz_word_intro_again">You’ll see it again in a few cards.</string>
     <string name="reworkedQuiz_forms_intro_lead">You know this word well. Now its forms.</string>
     <string name="reworkedQuiz_forms_intro_outro">From now on you type these forms too.</string>
+    <plurals name="reworkedQuiz_streak_hint">
+        <item quantity="one">One more right answer unlocks its forms</item>
+        <item quantity="other">%1$d more right answers unlock its forms</item>
+    </plurals>
+    <plurals name="reworkedQuiz_streak_description">
+        <item quantity="one">%1$d of %2$d right in a row</item>
+        <item quantity="other">%1$d of %2$d right in a row</item>
+    </plurals>
 </resources>

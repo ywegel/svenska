@@ -47,6 +47,8 @@ fun QuizChipRow(modifier: Modifier = Modifier, chips: @Composable FlowRowScope.(
         modifier = modifier.padding(horizontal = Spacings.m),
         horizontalArrangement = Arrangement.spacedBy(Spacings.xs),
         verticalArrangement = Arrangement.spacedBy(Spacings.xs),
+        // A clickable chip is taller for its touch target, the labels stay centered next to it
+        itemVerticalAlignment = Alignment.CenterVertically,
         content = chips,
     )
 }

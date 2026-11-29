@@ -77,7 +77,10 @@ fun FormsIntroScreen(
     ) {
         AdaptiveContent(
             compact = FormsIntroLayout.RULE_BELOW_CARD,
-            tiers = listOf(HeightTier(minHeight = 480.dp, layout = FormsIntroLayout.RULE_ON_CARD)),
+            // Text: word with lead and translation, the 2×2 forms, three lines of rule and two of details, footnote
+            tiers = listOf(
+                HeightTier(FormsIntroLayout.RULE_ON_CARD, fixedHeight = 150.dp, textHeight = 320.dp),
+            ),
         ) { layout ->
             when (layout) {
                 FormsIntroLayout.RULE_ON_CARD -> RuleOnCard(vocabulary, ruleHint)
