@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,19 +21,20 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
-import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.domain.quiz.FORMS_UNLOCK_STREAK
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerField
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerFieldState
 import de.ywegel.svenska.ui.reworkedquiz.header.FacetChip
 import de.ywegel.svenska.ui.reworkedquiz.header.FormsNeedReviewChip
 import de.ywegel.svenska.ui.reworkedquiz.header.QuizChipRow
+import de.ywegel.svenska.ui.reworkedquiz.header.QuizLabel
 import de.ywegel.svenska.ui.reworkedquiz.header.QuizTopBar
 import de.ywegel.svenska.ui.reworkedquiz.header.WordGroupChip
 import de.ywegel.svenska.ui.reworkedquiz.layout.AdaptiveContent
@@ -44,6 +47,7 @@ import de.ywegel.svenska.ui.reworkedquiz.layout.QuizPageLayout
 import de.ywegel.svenska.ui.reworkedquiz.layout.SecondaryQuizAction
 import de.ywegel.svenska.ui.reworkedquiz.word.SwedishPromptWord
 import de.ywegel.svenska.ui.theme.Spacings
+import de.ywegel.svenska.ui.theme.SvenskaIcons
 import de.ywegel.svenska.ui.theme.SvenskaTheme
 
 /**
@@ -64,6 +68,7 @@ fun TranslationQuestionScreen(
     topBar: @Composable () -> Unit,
 ) {
     val streak = (question as? TranslationQuestion.SvDe)?.rightInARow
+    val rejectedSynonym = (question as? TranslationQuestion.DeSv)?.rejectedSynonym
 
     QuizPageLayout(
         topBar = topBar,
@@ -88,19 +93,19 @@ fun TranslationQuestionScreen(
             compact = QuestionLayout.PLAIN,
             tiers = listOfNotNull(
                 // Text: label, the word in its largest style and the field
-                HeightTier(QuestionLayout.CARD, fixedHeight = 148.dp, textHeight = 104.dp),
+                if (rejectedSynonym == null) {
+                    HeightTier(QuestionLayout.CARD, fixedHeight = 148.dp, textHeight = 104.dp)
+                } else {
+                    // Plus the hint box with its paddings and up to three lines, and the label of the tried word
+                    HeightTier(QuestionLayout.CARD, fixedHeight = 240.dp, textHeight = 164.dp)
+                },
                 // Text: the line under the streak dots on top
                 streak?.let { HeightTier(QuestionLayout.CARD_WITH_STREAK, fixedHeight = 192.dp, textHeight = 120.dp) },
             ),
         ) { layout ->
             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacings.m)) {
-                PromptCard(framed = layout != QuestionLayout.PLAIN, modifier = Modifier.weight(1f)) {
-                    if (layout != QuestionLayout.PLAIN) PromptLabel(question.promptLabel())
-                    QuestionPrompt(vocabulary, question, style = question.promptStyle(layout))
-                    if (layout == QuestionLayout.CARD_WITH_STREAK && streak != null) {
-                        StreakHint(rightInARow = streak, modifier = Modifier.padding(top = Spacings.m))
-                    }
-                }
+                QuestionPromptCard(vocabulary, question, layout, Modifier.weight(1f))
+                rejectedSynonym?.let { RejectedSynonymLabel(it) }
                 AnswerField(
                     value = answer,
                     onValueChange = onAnswerChange,
@@ -114,18 +119,36 @@ fun TranslationQuestionScreen(
     }
 }
 
+@Composable
+private fun QuestionPromptCard(
+    vocabulary: Vocabulary,
+    question: TranslationQuestion,
+    layout: QuestionLayout,
+    modifier: Modifier,
+) {
+    PromptCard(framed = layout != QuestionLayout.PLAIN, modifier = modifier) {
+        if (layout != QuestionLayout.PLAIN) PromptLabel(question.promptLabel())
+        QuestionPrompt(vocabulary, question, style = question.promptStyle(layout))
+        (question as? TranslationQuestion.DeSv)?.rejectedSynonym?.let {
+            SecondTryHint(
+                rejectedSynonym = it,
+                translation = vocabulary.translation,
+                modifier = Modifier.padding(top = Spacings.xs),
+            )
+        }
+        val streak = (question as? TranslationQuestion.SvDe)?.rightInARow
+        if (layout == QuestionLayout.CARD_WITH_STREAK && streak != null) {
+            StreakHint(rightInARow = streak, modifier = Modifier.padding(top = Spacings.m))
+        }
+    }
+}
+
 private enum class QuestionLayout {
     /** Only the word above the field, for when the keyboard leaves little room. */
     PLAIN,
     CARD,
     CARD_WITH_STREAK,
 }
-
-private val TranslationQuestion.facets: List<QuizFacet>
-    get() = when (this) {
-        is TranslationQuestion.SvDe -> listOf(QuizFacet.SV_DE)
-        is TranslationQuestion.DeSv -> listOfNotNull(QuizFacet.DE_SV, QuizFacet.FORMS.takeIf { withForms })
-    }
 
 @Composable
 private fun QuestionPrompt(vocabulary: Vocabulary, question: TranslationQuestion, style: TextStyle) {
@@ -135,28 +158,51 @@ private fun QuestionPrompt(vocabulary: Vocabulary, question: TranslationQuestion
     }
 }
 
-@Composable
-private fun TranslationQuestion.promptLabel(): String = stringResource(
-    when (this) {
-        is TranslationQuestion.SvDe -> R.string.reworkedQuiz_label_swedish
-        is TranslationQuestion.DeSv -> R.string.reworkedQuiz_label_german
-    },
-)
-
-@Composable
-private fun TranslationQuestion.answerLabel(): String = stringResource(
-    when (this) {
-        is TranslationQuestion.SvDe -> R.string.reworkedQuiz_label_german
-        is TranslationQuestion.DeSv -> R.string.reworkedQuiz_label_swedish
-    },
-)
-
 // German translations are often longer than the Swedish word, so they get a smaller style on the card
 @Composable
 private fun TranslationQuestion.promptStyle(layout: QuestionLayout): TextStyle = when {
     layout == QuestionLayout.PLAIN -> SvenskaTheme.typography.displaySmall
     this is TranslationQuestion.SvDe -> SvenskaTheme.typography.displayLarge
     else -> SvenskaTheme.typography.displayMedium
+}
+
+/** Why the answer doesn't count yet, on a second try. Says the answer was right in itself, so it doesn't feel wrong. */
+@Composable
+private fun SecondTryHint(rejectedSynonym: String, translation: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(SvenskaTheme.colors.secondaryContainer, SvenskaTheme.shapes.large)
+            .padding(horizontal = Spacings.m, vertical = Spacings.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacings.s),
+    ) {
+        Icon(
+            imageVector = SvenskaIcons.Replay,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = SvenskaTheme.colors.onSecondaryContainer,
+        )
+        Text(
+            text = stringResource(R.string.reworkedQuiz_second_try_hint, rejectedSynonym, translation),
+            style = SvenskaTheme.typography.bodyMedium,
+            color = SvenskaTheme.colors.onSecondaryContainer,
+        )
+    }
+}
+
+/** The word of the first try, crossed out, so the user doesn't type it again. */
+@Composable
+private fun RejectedSynonymLabel(rejectedSynonym: String) {
+    val description = stringResource(R.string.reworkedQuiz_second_try_tried, rejectedSynonym)
+    QuizLabel(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+        borderColor = SvenskaTheme.colors.outlineVariant,
+    ) {
+        Text(
+            text = rejectedSynonym,
+            color = SvenskaTheme.colors.onSurfaceVariant,
+            textDecoration = TextDecoration.LineThrough,
+        )
+    }
 }
 
 /** How close the word is to unlocking its forms: one dot per right answer in a row that is needed. */
@@ -219,6 +265,30 @@ private fun SvDeQuestionPreview() {
             onFormsNeedReviewClick = {},
         ) {
             QuizTopBar(answeredCount = 12, remainingCount = 26, onClose = {}, onEditWord = {})
+        }
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 398)
+@Preview(widthDp = 390, heightDp = 520)
+@Composable
+private fun DeSvSecondTryQuestionPreview() {
+    SvenskaTheme {
+        TranslationQuestionScreen(
+            vocabulary = Vocabulary(
+                word = "bra",
+                translation = "gut",
+                wordGroup = WordGroup.Adjective,
+                containerId = 0,
+            ),
+            question = TranslationQuestion.DeSv(withForms = false, rejectedSynonym = "god"),
+            answer = "",
+            onAnswerChange = {},
+            onCheck = {},
+            onShowAnswer = {},
+            onFormsNeedReviewClick = {},
+        ) {
+            QuizTopBar(answeredCount = 20, remainingCount = 19, onClose = {}, onEditWord = {})
         }
     }
 }

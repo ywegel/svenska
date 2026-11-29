@@ -616,4 +616,8 @@
         <item quantity="one">%1$d of %2$d right in a row</item>
         <item quantity="other">%1$d of %2$d right in a row</item>
     </plurals>
+    <string name="reworkedQuiz_phrase_hint">Checked word by word. Case and punctuation don’t count.</string>
+    <string name="reworkedQuiz_counted_as_right">Counted as right. Add it to the word?</string>
+    <string name="reworkedQuiz_second_try_hint">„%1$s“ also means „%2$s“, but another word is wanted. This try doesn’t count.</string>
+    <string name="reworkedQuiz_second_try_tried">Already tried: %1$s</string>
 </resources>
