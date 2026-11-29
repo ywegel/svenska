@@ -14,7 +14,6 @@ fun stringWithHighlightSeparators(
         var markStart: Int? = null
         var marksFound = 0
 
-        // TODO: Does not work if more than 2 * !!
         input.forEachIndexed { index, c ->
             if (c == '*') {
                 if (markStart == null) {
@@ -25,6 +24,7 @@ fun stringWithHighlightSeparators(
                         markStart!!,
                         index - marksFound,
                     )
+                    markStart = null
                 }
                 marksFound += 1
             } else {

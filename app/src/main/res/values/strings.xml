@@ -472,4 +472,140 @@
     <string name="privacy_crash_decline">No, thanks</string>
     <string name="privacy_crash_accept">Yes, send reports</string>
     <string name="privacy_crash_footnote">Change this any time in Settings > Privacy.</string>
+
+    <string name="reworkedQuiz_close">Close quiz</string>
+    <string name="reworkedQuiz_more_options">More options</string>
+    <string name="reworkedQuiz_edit_word">Edit word</string>
+    <plurals name="reworkedQuiz_remaining">
+        <item quantity="one">%1$d card left</item>
+        <item quantity="other">%1$d cards left</item>
+    </plurals>
+    <string name="reworkedQuiz_infinitive_marker">att</string>
+
+    <string name="reworkedQuiz_facet_sv_de">SV → DE</string>
+    <string name="reworkedQuiz_facet_de_sv">DE → SV</string>
+    <string name="reworkedQuiz_facet_forms">Forms</string>
+    <string name="reworkedQuiz_new_word">New word · %1$d of %2$d</string>
+    <string name="reworkedQuiz_new_forms">New forms · %1$d of %2$d</string>
+    <string name="reworkedQuiz_forms_need_review">Forms</string>
+    <string name="reworkedQuiz_forms_need_review_description">Forms need review, tap for details</string>
+
+    <string name="reworkedQuiz_action_check">Check</string>
+    <string name="reworkedQuiz_action_next">Next</string>
+    <string name="reworkedQuiz_action_got_it">Got it</string>
+    <string name="reworkedQuiz_action_show_answer">Show answer</string>
+    <string name="reworkedQuiz_action_show_forms">Show forms</string>
+    <string name="reworkedQuiz_action_actually_correct">I was right</string>
+    <string name="reworkedQuiz_action_easy">Easy</string>
+    <string name="reworkedQuiz_action_undo">Undo</string>
+
+    <string name="reworkedQuiz_rating_again">Again</string>
+    <string name="reworkedQuiz_rating_hard">Hard</string>
+    <string name="reworkedQuiz_rating_good">Good</string>
+    <string name="reworkedQuiz_rating_easy">Easy</string>
+    <string name="reworkedQuiz_rating_with_note">%1$s · %2$s</string>
+    <string name="reworkedQuiz_rating_note_typo">typo</string>
+    <string name="reworkedQuiz_rating_note_overridden">by you</string>
+
+    <string name="reworkedQuiz_article">Article</string>
+    <string name="reworkedQuiz_rule_details">Open word group explanation</string>
+    <string name="reworkedQuiz_answer_split">Right: %1$d, to repeat: %2$d</string>
+    <string name="reworkedQuiz_label_swedish">Swedish</string>
+    <string name="reworkedQuiz_label_german">German</string>
+    <string name="reworkedQuiz_action_done">Done</string>
+    <plurals name="reworkedQuiz_cards">
+        <item quantity="one">%1$d card</item>
+        <item quantity="other">%1$d cards</item>
+    </plurals>
+    <plurals name="reworkedQuiz_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="reworkedQuiz_cards_tomorrow">
+        <item quantity="one">%1$d card tomorrow</item>
+        <item quantity="other">%1$d cards tomorrow</item>
+    </plurals>
+
+    <string name="reworkedQuiz_start_title">Quiz</string>
+    <string name="reworkedQuiz_start_today">Today</string>
+    <string name="reworkedQuiz_start_due">due</string>
+    <string name="reworkedQuiz_start_estimate">About %1$s</string>
+    <plurals name="reworkedQuiz_start_new_words">
+        <item quantity="one">%1$d new word</item>
+        <item quantity="other">%1$d new words</item>
+    </plurals>
+    <plurals name="reworkedQuiz_start_new_forms">
+        <item quantity="one">%1$d new form</item>
+        <item quantity="other">%1$d new forms</item>
+    </plurals>
+    <string name="reworkedQuiz_start_action">Start</string>
+    <plurals name="reworkedQuiz_start_pool_waiting">
+        <item quantity="one">%1$d word waiting</item>
+        <item quantity="other">%1$d words waiting</item>
+    </plurals>
+    <plurals name="reworkedQuiz_start_pool_pace">
+        <item quantity="one">%1$d new per day · in pool order</item>
+        <item quantity="other">%1$d new per day · in pool order</item>
+    </plurals>
+    <string name="reworkedQuiz_start_backlog">Backlog %1$d of %2$d</string>
+    <string name="reworkedQuiz_start_backlog_open">New words keep coming</string>
+    <string name="reworkedQuiz_start_backlog_full">No new words until fewer are due</string>
+    <plurals name="reworkedQuiz_start_forecast">
+        <item quantity="one">Next %1$d day</item>
+        <item quantity="other">Next %1$d days</item>
+    </plurals>
+    <string name="reworkedQuiz_start_forecast_description">Due cards per day, starting today: %1$s</string>
+    <plurals name="reworkedQuiz_start_forecast_last_day">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <string name="reworkedQuiz_start_nothing_due">All done for today</string>
+    <string name="reworkedQuiz_start_next_due">Next cards: %1$s</string>
+    <string name="reworkedQuiz_start_pool_empty">Your pool is empty</string>
+    <string name="reworkedQuiz_start_pool_empty_description">No new words are waiting. Swipe words in a word list to add them, or add a whole list at once.</string>
+    <string name="reworkedQuiz_start_open_word_lists">Open word lists</string>
+    <string name="reworkedQuiz_free_practice">Free practice</string>
+    <string name="reworkedQuiz_free_practice_description">Practice with filters. Doesn’t change your schedule.</string>
+
+    <string name="reworkedQuiz_settings_title">Quiz settings</string>
+    <string name="reworkedQuiz_settings_new_per_day">New cards per day</string>
+    <string name="reworkedQuiz_settings_new_per_day_description">New words and new forms share this limit.</string>
+    <string name="reworkedQuiz_settings_backlog_limit">Backlog limit</string>
+    <string name="reworkedQuiz_settings_backlog_limit_description">With more reviews due than this, no new words come that day.</string>
+
+    <string name="reworkedQuiz_leave_title">Leave the quiz?</string>
+    <plurals name="reworkedQuiz_leave_description">
+        <item quantity="one">Everything you answered is saved. The %1$d card left stays due and waits for you.</item>
+        <item quantity="other">Everything you answered is saved. The %1$d cards left stay due and wait for you.</item>
+    </plurals>
+    <string name="reworkedQuiz_leave_keep_going">Keep going</string>
+    <string name="reworkedQuiz_leave_confirm">Leave</string>
+
+    <plurals name="reworkedQuiz_break_title">
+        <item quantity="one">%1$d card done</item>
+        <item quantity="other">%1$d cards done</item>
+    </plurals>
+    <string name="reworkedQuiz_break_description">Time for a breather? Everything so far is saved.</string>
+    <string name="reworkedQuiz_break_still_open">still open today</string>
+    <string name="reworkedQuiz_break_still_open_description">If you stop, they stay due. About %1$s.</string>
+    <string name="reworkedQuiz_break_continue">Continue</string>
+    <string name="reworkedQuiz_break_finish">Finish for now</string>
+    <string name="reworkedQuiz_stat_right">right</string>
+    <string name="reworkedQuiz_stat_to_repeat">to repeat</string>
+    <string name="reworkedQuiz_stat_new">new</string>
+
+    <string name="reworkedQuiz_summary_title">All done</string>
+    <string name="reworkedQuiz_summary_description">%1$s in %2$s</string>
+    <string name="reworkedQuiz_stat_repeated">repeated</string>
+    <string name="reworkedQuiz_stat_new_words">new words</string>
+    <string name="reworkedQuiz_stat_new_forms">new forms</string>
+    <plurals name="reworkedQuiz_summary_new_tomorrow">
+        <item quantity="one">Plus up to %1$d new word</item>
+        <item quantity="other">Plus up to %1$d new words</item>
+    </plurals>
+
+    <string name="reworkedQuiz_word_intro_note">Note: %1$s</string>
+    <string name="reworkedQuiz_word_intro_again">You’ll see it again in a few cards.</string>
+    <string name="reworkedQuiz_forms_intro_lead">You know this word well. Now its forms.</string>
+    <string name="reworkedQuiz_forms_intro_outro">From now on you type these forms too.</string>
 </resources>

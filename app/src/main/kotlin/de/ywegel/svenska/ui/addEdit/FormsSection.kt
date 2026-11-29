@@ -50,6 +50,7 @@ import de.ywegel.svenska.domain.words.splitAtChange
 import de.ywegel.svenska.ui.addEdit.models.ViewWordGroup
 import de.ywegel.svenska.ui.addEdit.models.userFacingString
 import de.ywegel.svenska.ui.common.vocabulary.article
+import de.ywegel.svenska.ui.common.vocabulary.formLabels
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaIcons
 import de.ywegel.svenska.ui.theme.SvenskaTheme
@@ -193,7 +194,11 @@ private fun WordGroup.userFacingName(): String {
 
 @Composable
 private fun FormsList(uiState: AddEditUiState, callbacks: AddEditVocabularyCallbacks, modifier: Modifier = Modifier) {
-    val labels = formLabels(uiState.formWordGroup)
+    val labels = formLabels(uiState.formWordGroup) ?: run {
+        // Unreachable: FormsSection is only shown when uiState.hasForms, and Other has no forms
+        check(!BuildConfig.DEBUG) { "Form labels requested for WordGroup.Other" }
+        return
+    }
     val wordInput = uiState.wordInput
     val isWrittenOut = uiState.formsMode == FormsMode.WrittenOut
 
@@ -356,42 +361,5 @@ private fun affixedText(prefix: String, stem: String, changingPart: String, suff
         append(stem)
         withStyle(changeStyle) { append(changingPart) }
         if (suffix.isNotBlank()) withStyle(affixStyle) { append(" $suffix") }
-    }
-}
-
-private class FormLabels(val base: String, val forms: List<String>)
-
-@Composable
-private fun formLabels(wordGroup: WordGroup): FormLabels = when (wordGroup) {
-    is WordGroup.Noun -> FormLabels(
-        base = stringResource(R.string.addEdit_form_noun_indefinite),
-        forms = listOf(
-            stringResource(R.string.addEdit_form_noun_definite),
-            stringResource(R.string.addEdit_form_noun_plural),
-            stringResource(R.string.addEdit_form_noun_definite_plural),
-        ),
-    )
-
-    is WordGroup.Verb -> FormLabels(
-        base = stringResource(R.string.addEdit_form_verb_infinitive),
-        forms = listOf(
-            stringResource(R.string.addEdit_form_verb_present),
-            stringResource(R.string.addEdit_form_verb_past),
-            stringResource(R.string.addEdit_form_verb_supine),
-        ),
-    )
-
-    WordGroup.Adjective -> FormLabels(
-        base = stringResource(R.string.addEdit_form_adjective_base),
-        forms = listOf(
-            stringResource(R.string.addEdit_form_adjective_neuter),
-            stringResource(R.string.addEdit_form_adjective_plural),
-        ),
-    )
-
-    // Unreachable: FormsSection is only shown when uiState.hasForms, and Other has no forms
-    WordGroup.Other -> {
-        check(!BuildConfig.DEBUG) { "Form labels requested for WordGroup.Other" }
-        FormLabels(base = "", forms = emptyList())
     }
 }
