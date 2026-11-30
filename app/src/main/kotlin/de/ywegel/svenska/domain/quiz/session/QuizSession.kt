@@ -41,4 +41,15 @@ class QuizSession(items: List<QuizItem>) {
         val comesLater = if (answered is QuizItem.Intro) answered.card else repeat
         comesLater?.let { queue.add(minOf(REPEAT_GAP, queue.size), it) }
     }
+
+    /**
+     * Drops all open items of a word, the [current] one included, without an answer, e.g. when the word is opened in
+     * the editor. The session holds a snapshot of its words, so it would ask the edited one with the old content. Its
+     * cards stay due and come again in a later session.
+     *
+     * To keep the rating of a [current] item that is already answered, call [answer] first.
+     */
+    fun skipWord(vocabularyId: Int) {
+        queue.removeAll { it.vocabulary.id == vocabularyId }
+    }
 }
