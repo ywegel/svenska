@@ -91,12 +91,12 @@ fun NounFormsQuestionScreen(
             tiers = if (answeredTranslation == null) {
                 listOf(
                     HeightTier(NounFormsLayout.CARD_INLINE, fixedHeight = 162.dp, textHeight = 47.dp),
-                    HeightTier(NounFormsLayout.CARD, fixedHeight = 222.dp, textHeight = 47.dp),
+                    HeightTier(NounFormsLayout.CARD, fixedHeight = 226.dp, textHeight = 47.dp),
                 )
             } else {
                 listOf(
                     HeightTier(NounFormsLayout.CARD_INLINE, fixedHeight = 206.dp, textHeight = 67.dp),
-                    HeightTier(NounFormsLayout.CARD, fixedHeight = 266.dp, textHeight = 67.dp),
+                    HeightTier(NounFormsLayout.CARD, fixedHeight = 270.dp, textHeight = 67.dp),
                 )
             },
         ) { layout ->
@@ -120,7 +120,8 @@ private fun NounFormsContent(
     pluralField: @Composable (Modifier) -> Unit,
 ) {
     val inputsInOneRow: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacings.xs), verticalAlignment = Alignment.CenterVertically) {
+        // At the bottom, as the field keeps room above its outline for the floating label
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacings.xs), verticalAlignment = Alignment.Bottom) {
             articleSelector()
             pluralField(Modifier.weight(1f))
         }
@@ -143,7 +144,8 @@ private fun NounFormsContent(
 
             NounFormsLayout.CARD -> {
                 WordCard(vocabulary, Modifier.weight(1f))
-                Column(verticalArrangement = Arrangement.spacedBy(Spacings.s)) {
+                // As close as in the one-row layout, as the field adds room for its label above its outline
+                Column(verticalArrangement = Arrangement.spacedBy(Spacings.xs)) {
                     articleSelector()
                     pluralField(Modifier)
                 }
@@ -195,12 +197,12 @@ private val previewNoun = Vocabulary(
 )
 
 // Top bar, chips and action bar take 172 dp, 179 dp at font scale 1.3. So the content is 265, 280 and 345 dp, around
-// the tiers at 273 and 333 dp, and 300 and 361 dp with the larger font, just above its 293 and 353 dp.
+// the tiers at 273 and 337 dp, and 300 and 366 dp with the larger font, just above its 293 and 357 dp.
 @Preview(widthDp = 360, heightDp = 437)
 @Preview(widthDp = 360, heightDp = 452)
 @Preview(widthDp = 360, heightDp = 517)
 @Preview(widthDp = 360, heightDp = 479, fontScale = 1.3f)
-@Preview(widthDp = 360, heightDp = 540, fontScale = 1.3f)
+@Preview(widthDp = 360, heightDp = 545, fontScale = 1.3f)
 @Composable
 private fun NounFormsAfterWrongTranslationPreview() {
     SvenskaTheme {
@@ -227,7 +229,7 @@ private fun NounFormsAfterWrongTranslationPreview() {
     }
 }
 
-// The content is 200, 258 and 278 dp, around the tiers at 209 and 269 dp
+// The content is 200, 258 and 278 dp, around the tiers at 209 and 273 dp
 @Preview(widthDp = 360, heightDp = 372)
 @Preview(widthDp = 360, heightDp = 430)
 @Preview(widthDp = 360, heightDp = 450)
