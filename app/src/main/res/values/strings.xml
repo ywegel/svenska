@@ -632,4 +632,6 @@
         <item quantity="one">tomorrow</item>
         <item quantity="other">in %d days</item>
     </plurals>
+    <string name="reworkedQuiz_entry">Start the new quiz</string>
+    <string name="reworkedQuiz_run_placeholder">The quiz run is not built yet</string>
 </resources>

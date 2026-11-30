@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,6 +33,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -46,6 +49,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
@@ -59,6 +63,7 @@ import com.ramcosta.composedestinations.generated.destinations.SwedishNumbersScr
 import com.ramcosta.composedestinations.generated.destinations.WordGroupQuizScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WordGroupsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import de.ywegel.svenska.BuildConfig
 import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.GeneratorConstants
 import de.ywegel.svenska.data.model.VocabularyContainer
@@ -116,9 +121,11 @@ fun ContainerScreen(navigator: DestinationsNavigator) {
         },
         onSettingsClicked = { navigator.navigate(SettingsScreenDestination) },
         onSearchClicked = { navigator.navigate(SearchScreenDestination(containerId = null)) },
+        onNewQuizClicked = { navigator.navigate(NavGraphs.reworkedQuiz) },
     )
 }
 
+@Suppress("detekt:LongParameterList")
 @Composable
 private fun ContainerScreen(
     uiState: ContainerUiState,
@@ -129,6 +136,7 @@ private fun ContainerScreen(
     onBonusClick: (BonusScreen) -> Unit,
     onSettingsClicked: () -> Unit,
     onSearchClicked: () -> Unit,
+    onNewQuizClicked: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -149,11 +157,7 @@ private fun ContainerScreen(
             )
         },
         floatingActionButton = {
-            AddContainerButtonWithTextDialog(onConfirm = onAddEditContainer, existingContainerId = null) { onClick ->
-                FloatingActionButton(onClick) {
-                    Icon(SvenskaIcons.Add, null)
-                }
-            }
+            ContainerFabs(onAddEditContainer = onAddEditContainer, onNewQuizClicked = onNewQuizClicked)
         },
     ) { contentPadding ->
         LazyColumn(
@@ -175,6 +179,35 @@ private fun ContainerScreen(
             }
             item {
                 ContainerActionsFooter(onBonusClick = onBonusClick)
+            }
+            if (SHOW_NEW_QUIZ_ENTRY) {
+                // Room for the second FAB, so it doesn't cover the footer
+                item {
+                    Spacer(Modifier.height(SmallFabSize))
+                }
+            }
+        }
+    }
+}
+
+// TODO: Temporary entry to the new quiz, only in debug builds until it is finished
+private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.DEBUG
+private val SmallFabSize = 40.dp
+
+@Composable
+private fun ContainerFabs(onAddEditContainer: (String, Int?) -> Unit, onNewQuizClicked: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacings.m),
+    ) {
+        if (SHOW_NEW_QUIZ_ENTRY) {
+            SmallFloatingActionButton(onClick = onNewQuizClicked) {
+                Icon(SvenskaIcons.Quiz, stringResource(R.string.reworkedQuiz_entry))
+            }
+        }
+        AddContainerButtonWithTextDialog(onConfirm = onAddEditContainer, existingContainerId = null) { onClick ->
+            FloatingActionButton(onClick) {
+                Icon(SvenskaIcons.Add, null)
             }
         }
     }
@@ -428,6 +461,7 @@ private fun ContainerPreview() {
             onBonusClick = {},
             onSettingsClicked = {},
             onSearchClicked = {},
+            onNewQuizClicked = {},
         )
     }
 }
