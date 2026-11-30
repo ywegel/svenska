@@ -620,4 +620,6 @@
     <string name="reworkedQuiz_counted_as_right">Counted as right. Add it to the word?</string>
     <string name="reworkedQuiz_second_try_hint">„%1$s“ also means „%2$s“, but another word is wanted. This try doesn’t count.</string>
     <string name="reworkedQuiz_second_try_tried">Already tried: %1$s</string>
+
+    <string name="reworkedQuiz_forms_of">Forms of</string>
 </resources>
