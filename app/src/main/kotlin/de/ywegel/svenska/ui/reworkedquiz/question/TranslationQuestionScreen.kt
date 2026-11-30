@@ -13,8 +13,10 @@ import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,6 +66,7 @@ fun TranslationQuestionScreen(
     onCheck: () -> Unit,
     onShowAnswer: () -> Unit,
     onFormsNeedReviewClick: () -> Unit,
+    focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit,
 ) {
@@ -113,6 +116,7 @@ fun TranslationQuestionScreen(
                     state = AnswerFieldState.Editing,
                     imeAction = PrimaryQuizAction.CHECK.imeAction,
                     onImeAction = onCheck,
+                    focusRequester = focusRequester,
                 )
             }
         }
@@ -256,6 +260,7 @@ private val previewNoun = Vocabulary(
 private fun SvDeQuestionPreview() {
     SvenskaTheme {
         TranslationQuestionScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = previewNoun,
             question = TranslationQuestion.SvDe(rightInARow = 2),
             answer = "Wnad",
@@ -275,6 +280,7 @@ private fun SvDeQuestionPreview() {
 private fun DeSvSecondTryQuestionPreview() {
     SvenskaTheme {
         TranslationQuestionScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = Vocabulary(
                 word = "bra",
                 translation = "gut",
@@ -298,6 +304,7 @@ private fun DeSvSecondTryQuestionPreview() {
 private fun DeSvFormsNeedReviewQuestionPreview() {
     SvenskaTheme {
         TranslationQuestionScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = previewNoun.copy(word = "klass", translation = "die Klasse", formsNeedReview = true),
             question = TranslationQuestion.DeSv(withForms = false),
             answer = "kla",

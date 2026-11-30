@@ -9,7 +9,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -29,6 +32,8 @@ import one.felsen.fsrskt.fsrs6.FsrsRating
  * The input of a quiz card. Once [AnswerFieldState.Answered], the same field shows the result in place, in the color
  * of its rating, so focus and keyboard stay where they are for the next card.
  *
+ * @param focusRequester Takes the focus when the field appears. Shared by all cards of a quiz run, so the keyboard stays
+ * open from card to card. `null` for fields that only get the focus from the one before, e.g. a second form.
  * @param suffix Fixed text after the input, e.g. "om" in "skriva om", which stays the same in all forms.
  */
 // Like Material's own text fields, it needs its value, keyboard and decoration together
@@ -42,6 +47,7 @@ fun AnswerField(
     imeAction: ImeAction,
     onImeAction: () -> Unit,
     modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
     suffix: String? = null,
 ) {
     val answered = state as? AnswerFieldState.Answered
@@ -49,11 +55,17 @@ fun AnswerField(
     // The marks are drawn on the aligned text, which is the typed answer with whitespace normalized
     val shownValue = answered?.marks?.joinToString("") { it.typed } ?: value
 
+    if (focusRequester != null) {
+        LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
+    }
+
     OutlinedTextField(
         value = shownValue,
         // Not readOnly, as a read-only field closes the keyboard. Edits are just ignored once answered.
         onValueChange = { if (answered == null) onValueChange(it) },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
         label = { Text(label) },
         suffix = suffix?.let { { Text(it, modifier = Modifier.padding(start = Spacings.xxs)) } },
         trailingIcon = answered?.let {

@@ -125,6 +125,32 @@ class QuizSessionTest {
         expectThrows<IllegalArgumentException> { session.answer(repeat = FORMS_OF_1) }
     }
 
+    @Test
+    fun `Skipping a word drops all of its open items, the current one included`() {
+        // Given
+        val session = QuizSession(listOf(item(1), item(2), FORMS_OF_1, item(3)))
+
+        // When
+        session.skipWord(vocabularyId = 1)
+
+        // Then
+        expectThat(session.remaining()).containsExactly(item(2), item(3))
+    }
+
+    @Test
+    fun `Skipping a word does not count toward the round`() {
+        // Given
+        val session = QuizSession(items(1..30))
+        repeat(24) { session.answer() }
+
+        // When
+        session.skipWord(vocabularyId = 25)
+
+        // Then
+        expectThat(session.isEndOfRound).isFalse()
+        expectThat(session.current).isEqualTo(item(26))
+    }
+
     private fun QuizSession.remaining(): List<QuizItem> = buildList {
         while (current != null) {
             add(checkNotNull(current))

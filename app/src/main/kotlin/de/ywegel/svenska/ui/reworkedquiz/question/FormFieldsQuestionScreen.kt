@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -60,6 +62,7 @@ fun FormFieldsQuestionScreen(
     onAnswerChange: (index: Int, answer: String) -> Unit,
     onCheck: () -> Unit,
     onShowForms: () -> Unit,
+    focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit,
 ) {
@@ -95,7 +98,7 @@ fun FormFieldsQuestionScreen(
                 },
             ),
         ) { layout ->
-            FormFieldsContent(layout, vocabulary, answers, onAnswerChange, onCheck, answeredTranslation)
+            FormFieldsContent(layout, vocabulary, answers, onAnswerChange, onCheck, focusRequester, answeredTranslation)
         }
     }
 }
@@ -108,6 +111,7 @@ private fun FormFieldsContent(
     answers: List<String>,
     onAnswerChange: (index: Int, answer: String) -> Unit,
     onCheck: () -> Unit,
+    focusRequester: FocusRequester,
     answeredTranslation: (@Composable () -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacings.m)) {
@@ -123,7 +127,7 @@ private fun FormFieldsContent(
                 Spacer(Modifier.weight(1f))
             }
         }
-        FormFields(vocabulary, answers, onAnswerChange, onCheck)
+        FormFields(vocabulary, answers, onAnswerChange, onCheck, focusRequester)
     }
 }
 
@@ -189,6 +193,7 @@ private fun FormFields(
     answers: List<String>,
     onAnswerChange: (index: Int, answer: String) -> Unit,
     onCheck: () -> Unit,
+    focusRequester: FocusRequester,
 ) {
     val focusManager = LocalFocusManager.current
     val labels = fieldLabels(vocabulary.wordGroup)
@@ -204,6 +209,8 @@ private fun FormFields(
                 imeAction = if (isLast) PrimaryQuizAction.CHECK.imeAction else ImeAction.Next,
                 onImeAction = if (isLast) onCheck else moveToNextField,
                 modifier = Modifier.weight(1f),
+                // The later fields get the focus from the one before
+                focusRequester = focusRequester.takeIf { index == 0 },
                 suffix = vocabulary.wordSuffix.takeIf { it.isNotBlank() },
             )
         }
@@ -246,6 +253,7 @@ private val previewVerb = Vocabulary(
 private fun VerbFormsPreview() {
     SvenskaTheme {
         FormFieldsQuestionScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = previewVerb,
             answeredTranslation = null,
             answers = listOf("skrev", ""),
@@ -264,6 +272,7 @@ private fun VerbFormsPreview() {
 private fun AdjectiveFormsAfterWrongTranslationPreview() {
     SvenskaTheme {
         FormFieldsQuestionScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = Vocabulary(
                 word = "liten",
                 translation = "klein",

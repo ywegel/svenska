@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,6 +73,7 @@ fun FormsResultScreen(
     onNext: () -> Unit,
     onOverride: (RatingOverride) -> Unit,
     onUndoOverride: () -> Unit,
+    focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
     topBar: @Composable () -> Unit,
@@ -107,6 +110,7 @@ fun FormsResultScreen(
                 onRuleClick = onRuleClick,
                 nextReviews = nextReviews,
                 onNext = onNext,
+                focusRequester = focusRequester,
             )
         }
     }
@@ -175,6 +179,7 @@ private fun FormsResultContent(
     onRuleClick: () -> Unit,
     nextReviews: NextReviews?,
     onNext: () -> Unit,
+    focusRequester: FocusRequester,
     answeredTranslation: (@Composable () -> Unit)?,
 ) {
     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacings.m)) {
@@ -209,6 +214,7 @@ private fun FormsResultContent(
             state = result,
             imeAction = PrimaryQuizAction.NEXT.imeAction,
             onImeAction = onNext,
+            focusRequester = focusRequester,
         )
     }
 }
@@ -318,6 +324,7 @@ private val previewRule = GroupRule(
 private fun FormsResultAfterWrongTranslationPreview() {
     SvenskaTheme {
         FormsResultScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = previewNoun,
             answeredTranslation = {
                 AnsweredTranslationRow(
@@ -349,6 +356,7 @@ private fun FormsResultAfterWrongTranslationPreview() {
 private fun VerbFormsResultPreview() {
     SvenskaTheme {
         FormsResultScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = Vocabulary(
                 word = "skriva",
                 wordSuffix = "om",

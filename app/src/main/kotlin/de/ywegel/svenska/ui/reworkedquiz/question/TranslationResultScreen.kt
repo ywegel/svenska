@@ -10,7 +10,9 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -65,6 +67,7 @@ fun TranslationResultScreen(
     onNext: () -> Unit,
     onOverride: (RatingOverride) -> Unit,
     onUndoOverride: () -> Unit,
+    focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
     topBar: @Composable () -> Unit,
@@ -105,6 +108,7 @@ fun TranslationResultScreen(
                     state = result,
                     imeAction = PrimaryQuizAction.NEXT.imeAction,
                     onImeAction = onNext,
+                    focusRequester = focusRequester,
                 )
             }
         }
@@ -257,6 +261,7 @@ private val typoResult = AnswerFieldState.Answered(
 private fun TypoResultPreview() {
     SvenskaTheme {
         TranslationResultScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = previewNoun,
             question = TranslationQuestion.SvDe(rightInARow = 2),
             answer = "die Wnad",
@@ -276,6 +281,7 @@ private fun TypoResultPreview() {
 private fun OverriddenResultPreview() {
     SvenskaTheme {
         TranslationResultScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = previewNoun.copy(
                 word = "klass",
                 translation = "die Klasse",
@@ -303,6 +309,7 @@ private fun OverriddenResultPreview() {
 private fun PhraseResultPreview() {
     SvenskaTheme {
         TranslationResultScreen(
+            focusRequester = remember { FocusRequester() },
             vocabulary = Vocabulary(
                 word = "Hur mår du?",
                 translation = "Wie geht es dir?",
