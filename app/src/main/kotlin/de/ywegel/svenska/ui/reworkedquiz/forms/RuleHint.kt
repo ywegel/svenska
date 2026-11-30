@@ -31,15 +31,16 @@ import de.ywegel.svenska.ui.theme.SvenskaTheme
  * The rule that suggests the word group, after the forms are answered or introduced. Only a hint: the group never
  * depends on it. Tapping opens the explanation of the word group.
  *
+ * @param groupEnding The group as its ending, e.g. "-ar". `null` leaves it out, for when the hint has to stay short.
  * @param rule Text with the endings between stars, which are shown in the group color: "Unstressed *-el* → *-ar*".
- * @param reliability How often the rule holds, e.g. "fits mostly".
+ * @param reliability How often the rule holds, e.g. "fits mostly". `null` leaves it out like [groupEnding].
  * @param details Examples and exceptions with the same star syntax, `null` to keep the hint to one line.
  */
 @Composable
 fun RuleHint(
-    groupEnding: String,
+    groupEnding: String?,
     rule: String,
-    reliability: String,
+    reliability: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     details: String? = null,
@@ -59,18 +60,20 @@ fun RuleHint(
         horizontalArrangement = Arrangement.spacedBy(Spacings.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = groupEnding,
-            modifier = Modifier
-                .background(SvenskaTheme.colors.tertiaryContainer, SvenskaTheme.shapes.small)
-                .padding(horizontal = Spacings.xs, vertical = Spacings.xxxs),
-            style = SvenskaTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = SvenskaTheme.colors.onTertiaryContainer,
-        )
+        groupEnding?.let {
+            Text(
+                text = it,
+                modifier = Modifier
+                    .background(SvenskaTheme.colors.tertiaryContainer, SvenskaTheme.shapes.small)
+                    .padding(horizontal = Spacings.xs, vertical = Spacings.xxxs),
+                style = SvenskaTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = SvenskaTheme.colors.onTertiaryContainer,
+            )
+        }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacings.xxs)) {
             Text(
-                text = stringWithHighlightSeparators("$rule · $reliability", endingStyle),
+                text = stringWithHighlightSeparators(listOfNotNull(rule, reliability).joinToString(" · "), endingStyle),
                 style = SvenskaTheme.typography.bodyMedium,
             )
             details?.let {
@@ -88,6 +91,9 @@ fun RuleHint(
         )
     }
 }
+
+/** The texts of a [RuleHint], for screens that show it shorter or longer depending on the room they have. */
+data class GroupRule(val groupEnding: String, val rule: String, val reliability: String, val details: String?)
 
 @Preview
 @Composable

@@ -622,4 +622,14 @@
     <string name="reworkedQuiz_second_try_tried">Already tried: %1$s</string>
 
     <string name="reworkedQuiz_forms_of">Forms of</string>
+    <string name="reworkedQuiz_form_supine_with_har">Supine · har</string>
+    <string name="reworkedQuiz_form_neuter_with_ett">Neuter · ett …</string>
+    <string name="reworkedQuiz_adjective_irregular">Doesn’t follow -t / -a</string>
+    <string name="reworkedQuiz_next_forms">Forms again %1$s</string>
+    <string name="reworkedQuiz_next_translation">Translation %1$s</string>
+    <string name="reworkedQuiz_due_later_today">later today</string>
+    <plurals name="reworkedQuiz_due_in_days">
+        <item quantity="one">tomorrow</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
 </resources>

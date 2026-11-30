@@ -14,7 +14,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.domain.words.splitAtChange
+import de.ywegel.svenska.ui.common.vocabulary.article
+import de.ywegel.svenska.ui.common.vocabulary.formLabels
 import de.ywegel.svenska.ui.reworkedquiz.theme.groupEndingColor
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaTheme
@@ -95,6 +99,40 @@ private fun FormCell(label: String, form: AnnotatedString, textStyle: TextStyle,
         Text(form, style = textStyle)
     }
 }
+
+/** [FormsGrid] with the forms of the [vocabulary] and their names, its base form with the article for nouns. */
+@Composable
+fun VocabularyFormsGrid(vocabulary: Vocabulary, textStyle: TextStyle, modifier: Modifier = Modifier) {
+    val labels = formLabels(vocabulary.wordGroup) ?: return
+    val forms = labels.forms
+        .zip(listOf(vocabulary.form1, vocabulary.form2, vocabulary.form3))
+        .mapNotNull { (label, form) -> form?.let { LabeledForm(label, it) } }
+
+    FormsGrid(
+        lemma = LabeledForm(labels.base, vocabulary.lemma),
+        baseWord = vocabulary.word,
+        forms = forms,
+        textStyle = textStyle,
+        modifier = modifier,
+    )
+}
+
+/** [FormsLine] with all forms of the [vocabulary], their changing parts highlighted. */
+@Composable
+fun VocabularyFormsLine(vocabulary: Vocabulary, textStyle: TextStyle, modifier: Modifier = Modifier) {
+    FormsLine(
+        lemma = vocabulary.lemma,
+        baseWord = vocabulary.word,
+        forms = listOfNotNull(vocabulary.form1, vocabulary.form2, vocabulary.form3),
+        style = FormsLineStyle.HIGHLIGHTED,
+        textStyle = textStyle,
+        modifier = modifier,
+    )
+}
+
+/** The base form the other forms change from, with its article for nouns: "en nyckel". */
+private val Vocabulary.lemma: String
+    @Composable get() = gender?.takeIf { wordGroup is WordGroup.Noun }?.let { "${it.article()} $word" } ?: word
 
 private fun String.withHighlightedChange(baseWord: String, endingStyle: SpanStyle) = buildAnnotatedString {
     val (shared, changed) = splitAtChange(baseWord)

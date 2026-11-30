@@ -22,7 +22,6 @@ import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.domain.quiz.RatingOverride
-import de.ywegel.svenska.domain.quiz.availableOverride
 import de.ywegel.svenska.domain.quiz.compare.EditStep
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerField
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerFieldState
@@ -39,9 +38,8 @@ import de.ywegel.svenska.ui.reworkedquiz.layout.AdaptiveContent
 import de.ywegel.svenska.ui.reworkedquiz.layout.HeightTier
 import de.ywegel.svenska.ui.reworkedquiz.layout.PrimaryQuizAction
 import de.ywegel.svenska.ui.reworkedquiz.layout.PromptCard
-import de.ywegel.svenska.ui.reworkedquiz.layout.QuizActionBar
 import de.ywegel.svenska.ui.reworkedquiz.layout.QuizPageLayout
-import de.ywegel.svenska.ui.reworkedquiz.layout.SecondaryQuizAction
+import de.ywegel.svenska.ui.reworkedquiz.layout.ResultActionBar
 import de.ywegel.svenska.ui.reworkedquiz.word.SwedishPromptWord
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaTheme
@@ -111,24 +109,6 @@ fun TranslationResultScreen(
             }
         }
     }
-}
-
-/** Offers the one override of the [rating], or the way back once the user overrode it. */
-@Composable
-private fun ResultActionBar(
-    rating: FsrsRating,
-    isOverridden: Boolean,
-    onNext: () -> Unit,
-    onOverride: (RatingOverride) -> Unit,
-    onUndoOverride: () -> Unit,
-) {
-    val override = rating.availableOverride.takeUnless { isOverridden }
-    QuizActionBar(
-        primary = PrimaryQuizAction.NEXT,
-        onPrimaryClick = onNext,
-        secondary = if (isOverridden) SecondaryQuizAction.Undo else override?.let { SecondaryQuizAction.Override(it) },
-        onSecondaryClick = { override?.let(onOverride) ?: onUndoOverride() },
-    )
 }
 
 @Suppress("detekt:LongParameterList")

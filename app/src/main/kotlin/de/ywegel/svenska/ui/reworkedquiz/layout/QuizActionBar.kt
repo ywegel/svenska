@@ -20,8 +20,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.ywegel.svenska.R
 import de.ywegel.svenska.domain.quiz.RatingOverride
+import de.ywegel.svenska.domain.quiz.availableOverride
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaTheme
+import one.felsen.fsrskt.fsrs6.FsrsRating
 
 /**
  * The main step of a quiz card. The keyboard's enter key does the same, so the user can go through a whole session
@@ -73,6 +75,24 @@ fun QuizActionBar(
             trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward.takeIf { primary == PrimaryQuizAction.NEXT },
         )
     }
+}
+
+/** The action bar of a result: next, and the one override of the [rating] or the way back once it is overridden. */
+@Composable
+fun ResultActionBar(
+    rating: FsrsRating,
+    isOverridden: Boolean,
+    onNext: () -> Unit,
+    onOverride: (RatingOverride) -> Unit,
+    onUndoOverride: () -> Unit,
+) {
+    val override = rating.availableOverride.takeUnless { isOverridden }
+    QuizActionBar(
+        primary = PrimaryQuizAction.NEXT,
+        onPrimaryClick = onNext,
+        secondary = if (isOverridden) SecondaryQuizAction.Undo else override?.let { SecondaryQuizAction.Override(it) },
+        onSecondaryClick = { override?.let(onOverride) ?: onUndoOverride() },
+    )
 }
 
 @Composable

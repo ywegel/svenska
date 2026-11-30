@@ -20,11 +20,8 @@ import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
-import de.ywegel.svenska.ui.common.vocabulary.article
-import de.ywegel.svenska.ui.common.vocabulary.formLabels
-import de.ywegel.svenska.ui.reworkedquiz.forms.FormsGrid
-import de.ywegel.svenska.ui.reworkedquiz.forms.LabeledForm
 import de.ywegel.svenska.ui.reworkedquiz.forms.RuleHint
+import de.ywegel.svenska.ui.reworkedquiz.forms.VocabularyFormsGrid
 import de.ywegel.svenska.ui.reworkedquiz.header.NewCardChip
 import de.ywegel.svenska.ui.reworkedquiz.header.NewCardKind
 import de.ywegel.svenska.ui.reworkedquiz.header.QuizChipRow
@@ -103,7 +100,7 @@ private fun RuleOnCard(vocabulary: Vocabulary, ruleHint: (@Composable () -> Unit
     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacings.m)) {
         IntroducedWord(vocabulary)
         PromptCard(framed = true, modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-            LabeledFormsGrid(vocabulary)
+            VocabularyFormsGrid(vocabulary, textStyle = SvenskaTheme.typography.headlineMedium)
             ruleHint?.let {
                 HorizontalDivider(modifier = Modifier.padding(vertical = Spacings.xs))
                 it()
@@ -123,7 +120,7 @@ private fun RuleBelowCard(vocabulary: Vocabulary, ruleHint: (@Composable () -> U
     ) {
         IntroducedWord(vocabulary)
         QuizCard(modifier = Modifier.fillMaxWidth()) {
-            LabeledFormsGrid(vocabulary)
+            VocabularyFormsGrid(vocabulary, textStyle = SvenskaTheme.typography.headlineMedium)
         }
         ruleHint?.let {
             Box(modifier = Modifier.padding(horizontal = Spacings.xs)) { it() }
@@ -151,25 +148,6 @@ private fun IntroducedWord(vocabulary: Vocabulary) {
             color = SvenskaTheme.colors.onSurfaceVariant,
         )
     }
-}
-
-@Composable
-private fun LabeledFormsGrid(vocabulary: Vocabulary) {
-    val labels = formLabels(vocabulary.wordGroup) ?: return
-    val lemma = vocabulary.gender
-        ?.takeIf { vocabulary.wordGroup is WordGroup.Noun }
-        ?.let { "${it.article()} ${vocabulary.word}" }
-        ?: vocabulary.word
-    val forms = labels.forms
-        .zip(listOf(vocabulary.form1, vocabulary.form2, vocabulary.form3))
-        .mapNotNull { (label, form) -> form?.let { LabeledForm(label, it) } }
-
-    FormsGrid(
-        lemma = LabeledForm(labels.base, lemma),
-        baseWord = vocabulary.word,
-        forms = forms,
-        textStyle = SvenskaTheme.typography.headlineMedium,
-    )
 }
 
 // 568 dp is what a 360×640 phone leaves without status and navigation bar
