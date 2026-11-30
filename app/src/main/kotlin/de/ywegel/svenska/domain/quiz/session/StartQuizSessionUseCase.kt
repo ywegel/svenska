@@ -4,21 +4,11 @@ import de.ywegel.svenska.data.QuizCardRepository
 import de.ywegel.svenska.data.QuizPoolRepository
 import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.quiz.formsKey
-import de.ywegel.svenska.domain.quiz.DAY_CUTOFF_HOUR
-import de.ywegel.svenska.domain.quiz.FORMS_UNLOCK_STREAK
-import de.ywegel.svenska.domain.quiz.formsQuestion
-import kotlinx.datetime.LocalDate
+import de.ywegel.svenska.domain.quiz.startOfQuizDay
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
-import one.felsen.fsrskt.helper.DateTimeHelper.toDayNumber
 import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.time.Instant
-
-// TODO: Make both a setting
-private const val NEW_PER_DAY = 10
-private const val BACKLOG_LIMIT = 100
 
 /**
  * Plans the items of a new quiz session. First introduces the new cards the daily limit allows, forms cards before
@@ -31,29 +21,16 @@ class StartQuizSessionUseCase @Inject constructor(
     private val quizPoolRepository: QuizPoolRepository,
     private val timeZone: TimeZone,
 ) {
+    private val newCardsPlanner = NewCardsPlanner(quizPoolRepository, timeZone)
+
     /**
      * @param now The start of the session, truncated to milliseconds.
      */
     suspend operator fun invoke(now: Instant): List<QuizItem> {
-        val startOfToday = now.startOfDay()
+        val startOfToday = now.startOfQuizDay(timeZone)
         val cards = quizCardRepository.getActiveCards()
-
-        val budget = newWordsAllowedToday(
-            introducedToday = quizPoolRepository.countIntroducedSince(startOfToday),
-            dueCount = cards.count { it.fsrs.due <= now },
-            newPerDay = NEW_PER_DAY,
-            backlogLimit = BACKLOG_LIMIT,
-        )
-        val formsToIntroduce = quizPoolRepository.formsCandidates(minSvDeStreak = FORMS_UNLOCK_STREAK)
-            .filter { it.formsQuestion() != null }
-            // Rows that share their forms introduce one card through the smallest id. Filtered before, so that a row
-            // without forms to ask doesn't hide another row with the same forms key
-            .groupBy { it.formsKey }
-            .values
-            .map { rows -> rows.minBy { it.id } }
-            .take(budget)
-        val wordsToIntroduce = quizPoolRepository.queuedWords(limit = budget - formsToIntroduce.size)
-        val introduced = quizPoolRepository.introduce(wordsToIntroduce, formsToIntroduce, now)
+        val newCards = newCardsPlanner.plan(dueCount = cards.count { it.fsrs.due <= now }, now)
+        val introduced = quizPoolRepository.introduce(newCards.words, newCards.forms, now)
 
         val (newForms, newWords) = introduced.partition { it.facet == QuizFacet.FORMS }
         val newWordIds = newWords.mapTo(HashSet()) { it.vocabulary.id }
@@ -80,7 +57,4 @@ class StartQuizSessionUseCase @Inject constructor(
         val dueChunks = due.chunked(ceil(due.size / new.size.toDouble()).toInt().coerceAtLeast(1))
         return new.flatMapIndexed { index, item -> listOf(item) + dueChunks.getOrElse(index) { emptyList() } }
     }
-
-    private fun Instant.startOfDay(): Instant =
-        LocalDate.fromEpochDays(toDayNumber(DAY_CUTOFF_HOUR, timeZone)).atTime(DAY_CUTOFF_HOUR, 0).toInstant(timeZone)
 }
