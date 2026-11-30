@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -41,6 +42,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,7 +60,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.generated.destinations.ContainerScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.QuizRunScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.WordGroupQuizScreenDestination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import de.ywegel.svenska.R
+import de.ywegel.svenska.navigation.ReworkedQuizGraph
 import de.ywegel.svenska.ui.common.IconButton
 import de.ywegel.svenska.ui.common.TopAppTextBar
 import de.ywegel.svenska.ui.reworkedquiz.header.QuizLabel
@@ -74,6 +82,8 @@ import kotlin.time.Duration.Companion.hours
 private const val PARTS_SEPARATOR = " · "
 
 sealed interface QuizStartState {
+    data object Loading : QuizStartState
+
     /**
      * @property estimatedMinutes How long today's cards take, new ones included.
      * @property dueForecast Due cards per day, starting with today.
@@ -95,6 +105,34 @@ sealed interface QuizStartState {
     ) : QuizStartState
 }
 
+// TODO: Replace the mock data with a ViewModel
+@Suppress("detekt:MagicNumber")
+private val mockState = QuizStartState.Ready(
+    dueCount = 34,
+    newWordsToday = 8,
+    newFormsToday = 2,
+    estimatedMinutes = 12,
+    poolWaitingCount = 23,
+    dueForecast = listOf(34, 18, 22, 9, 14, 6, 11),
+)
+
+@Destination<ReworkedQuizGraph>(start = true)
+@Composable
+fun QuizStartScreen(navigator: DestinationsNavigator) {
+    // TODO: Keep the limits in the ViewModel, they have no effect yet
+    var limits by remember { mutableStateOf(NewCardLimits(newPerDay = 10, backlogLimit = 100)) }
+
+    QuizStartScreen(
+        state = mockState,
+        limits = limits,
+        onLimitsChange = { limits = it },
+        onNavigateUp = { navigator.navigateUp() },
+        onStart = { navigator.navigate(QuizRunScreenDestination) },
+        onOpenWordLists = { navigator.popBackStack(ContainerScreenDestination, inclusive = false) },
+        onFreePractice = { navigator.navigate(WordGroupQuizScreenDestination(containerId = null)) },
+    )
+}
+
 @Suppress("detekt:LongParameterList")
 @Composable
 fun QuizStartScreen(
@@ -114,6 +152,12 @@ fun QuizStartScreen(
     }
 
     when (state) {
+        QuizStartState.Loading -> QuizStartScaffold(onNavigateUp = onNavigateUp, onOpenSettings = onOpenSettings) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+
         is QuizStartState.Ready -> QuizStartLayout(
             onNavigateUp = onNavigateUp,
             onOpenSettings = onOpenSettings,
@@ -150,13 +194,42 @@ fun QuizStartScreen(
  * Everything scrolls together if it doesn't fit, as the start button sits on top anyway. When there is room, the way
  * to free practice stays at the bottom.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuizStartLayout(
     onNavigateUp: () -> Unit,
     onOpenSettings: () -> Unit,
     onFreePractice: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
+) {
+    QuizStartScaffold(onNavigateUp = onNavigateUp, onOpenSettings = onOpenSettings) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    // Fills the screen when the content is short, so free practice stays at the bottom
+                    .heightIn(min = maxHeight)
+                    .padding(start = Spacings.m, end = Spacings.m, top = Spacings.xs, bottom = Spacings.xl),
+                // A weight would not work in a scrolling column, the arrangement pushes free practice down instead
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Spacings.m),
+                    content = content,
+                )
+                FreePracticeEntry(onFreePractice = onFreePractice, modifier = Modifier.padding(top = Spacings.m))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuizStartScaffold(
+    onNavigateUp: () -> Unit,
+    onOpenSettings: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
@@ -175,24 +248,8 @@ private fun QuizStartLayout(
             )
         },
     ) { innerPadding ->
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    // Fills the screen when the content is short, so free practice stays at the bottom
-                    .heightIn(min = maxHeight)
-                    .padding(start = Spacings.m, end = Spacings.m, top = Spacings.xs, bottom = Spacings.xl),
-                // A weight would not work in a scrolling column, the arrangement pushes free practice down instead
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(Spacings.m),
-                    content = content,
-                )
-                FreePracticeEntry(onFreePractice = onFreePractice, modifier = Modifier.padding(top = Spacings.m))
-            }
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            content()
         }
     }
 }
@@ -430,14 +487,7 @@ private fun FreePracticeEntry(onFreePractice: () -> Unit, modifier: Modifier = M
 private fun QuizStartReadyPreview() {
     SvenskaTheme {
         QuizStartScreen(
-            state = QuizStartState.Ready(
-                dueCount = 34,
-                newWordsToday = 8,
-                newFormsToday = 2,
-                estimatedMinutes = 12,
-                poolWaitingCount = 23,
-                dueForecast = listOf(34, 18, 22, 9, 14, 6, 11),
-            ),
+            state = mockState,
             limits = NewCardLimits(newPerDay = 10, backlogLimit = 100),
             onLimitsChange = {},
             onNavigateUp = {},
@@ -457,6 +507,22 @@ private fun QuizStartNothingDuePreview() {
     SvenskaTheme {
         QuizStartScreen(
             state = QuizStartState.NothingDue(nextDueIn = 9.hours, dueTomorrowCount = 18, isPoolEmpty = true),
+            limits = NewCardLimits(newPerDay = 10, backlogLimit = 100),
+            onLimitsChange = {},
+            onNavigateUp = {},
+            onStart = {},
+            onOpenWordLists = {},
+            onFreePractice = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 568)
+@Composable
+private fun QuizStartLoadingPreview() {
+    SvenskaTheme {
+        QuizStartScreen(
+            state = QuizStartState.Loading,
             limits = NewCardLimits(newPerDay = 10, backlogLimit = 100),
             onLimitsChange = {},
             onNavigateUp = {},
