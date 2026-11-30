@@ -16,6 +16,9 @@ class QuizSession(items: List<QuizItem>) {
     /** The item to ask now, `null` once the session is done. */
     val current: QuizItem? get() = queue.firstOrNull()
 
+    /** The open items, the [current] one and repeats included. */
+    val remainingCount: Int get() = queue.size
+
     /**
      * Whether to ask "Continue or finish?" before the [current] item, until [continueRound] is called. Open items stay
      * due, nothing is lost.

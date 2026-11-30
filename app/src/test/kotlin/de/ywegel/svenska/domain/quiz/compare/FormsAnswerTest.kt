@@ -21,7 +21,7 @@ class FormsAnswerTest {
         val question = FormsQuestion.Verb(past = expected, supine = "sagt")
 
         // When
-        val result = question.check(FormsQuestion.Verb(past = typed, supine = "sagt"))
+        val result = question.check(gender = null, forms = listOf(typed, "sagt"))
 
         // Then
         expectThat(result.forms.first()).isEqualTo(FormVerdict.Correct)
@@ -34,7 +34,7 @@ class FormsAnswerTest {
         val question = FormsQuestion.Verb(past = expected, supine = "sagt")
 
         // When
-        val result = question.check(FormsQuestion.Verb(past = typed, supine = "sagt"))
+        val result = question.check(gender = null, forms = listOf(typed, "sagt"))
 
         // Then
         expectThat(result.forms.first()).isEqualTo(FormVerdict.Wrong(alignment))
@@ -44,11 +44,12 @@ class FormsAnswerTest {
     @MethodSource("verdicts")
     fun `answer is correct only if gender and all forms are`(
         question: FormsQuestion,
-        typed: FormsQuestion,
+        typedGender: Gender?,
+        typedForms: List<String>,
         expected: Boolean,
     ) {
         // When
-        val result = question.check(typed)
+        val result = question.check(typedGender, typedForms)
 
         // Then
         expectThat(result.isCorrect).isEqualTo(expected)
@@ -56,22 +57,22 @@ class FormsAnswerTest {
 
     @ParameterizedTest
     @MethodSource("genderVerdicts")
-    fun `gender is only judged for nouns`(question: FormsQuestion, typed: FormsQuestion, expected: Boolean?) {
+    fun `gender is only judged for nouns`(question: FormsQuestion, typedGender: Gender?, expected: Boolean?) {
         // When
-        val result = question.check(typed)
+        val result = question.check(typedGender, question.forms)
 
         // Then
         expectThat(result.genderCorrect).isEqualTo(expected)
     }
 
     @Test
-    fun `answer of another word group fails`() {
+    fun `answer with another number of forms fails`() {
         // Given
         val question = FormsQuestion.Verb("skrev", "skrivit")
 
         // When / Then
         expectThrows<IllegalArgumentException> {
-            question.check(FormsQuestion.Adjective("skrev", "skrivit"))
+            question.check(gender = null, forms = listOf("skrev"))
         }
     }
 
@@ -116,21 +117,22 @@ class FormsAnswerTest {
 
         @JvmStatic
         fun verdicts(): List<Arguments> = listOf(
-            argumentSet("noun all right", noun, FormsQuestion.Noun(Gender.Ultra, "bilar"), true),
-            argumentSet("noun wrong gender", noun, FormsQuestion.Noun(Gender.Neutra, "bilar"), false),
-            argumentSet("noun wrong plural", noun, FormsQuestion.Noun(Gender.Ultra, "bilor"), false),
-            argumentSet("verb all right", verb, FormsQuestion.Verb("skrev", "skrivit"), true),
-            argumentSet("verb wrong supine", verb, FormsQuestion.Verb("skrev", "skrivt"), false),
-            argumentSet("adjective all right", adjective, FormsQuestion.Adjective("stressat", "stressade"), true),
-            argumentSet("adjective wrong neuter", adjective, FormsQuestion.Adjective("stressadt", "stressade"), false),
+            argumentSet("noun all right", noun, Gender.Ultra, listOf("bilar"), true),
+            argumentSet("noun wrong gender", noun, Gender.Neutra, listOf("bilar"), false),
+            argumentSet("noun no gender", noun, null, listOf("bilar"), false),
+            argumentSet("noun wrong plural", noun, Gender.Ultra, listOf("bilor"), false),
+            argumentSet("verb all right", verb, null, listOf("skrev", "skrivit"), true),
+            argumentSet("verb wrong supine", verb, null, listOf("skrev", "skrivt"), false),
+            argumentSet("adjective all right", adjective, null, listOf("stressat", "stressade"), true),
+            argumentSet("adjective wrong neuter", adjective, null, listOf("stressadt", "stressade"), false),
         )
 
         @JvmStatic
         fun genderVerdicts(): List<Arguments> = listOf(
-            argumentSet("noun right gender", noun, FormsQuestion.Noun(Gender.Ultra, "bilar"), true),
-            argumentSet("noun wrong gender", noun, FormsQuestion.Noun(Gender.Neutra, "bilar"), false),
-            argumentSet("verb", verb, verb, null),
-            argumentSet("adjective", adjective, adjective, null),
+            argumentSet("noun right gender", noun, Gender.Ultra, true),
+            argumentSet("noun wrong gender", noun, Gender.Neutra, false),
+            argumentSet("verb", verb, null, null),
+            argumentSet("adjective", adjective, null, null),
         )
     }
 }

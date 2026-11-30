@@ -151,6 +151,18 @@ class QuizSessionTest {
         expectThat(session.current).isEqualTo(item(26))
     }
 
+    @Test
+    fun `The remaining count includes the current item and repeats`() {
+        // Given
+        val session = QuizSession(items(1..3))
+
+        // When
+        session.answer(repeat = FORMS_OF_1)
+
+        // Then
+        expectThat(session.remainingCount).isEqualTo(3)
+    }
+
     private fun QuizSession.remaining(): List<QuizItem> = buildList {
         while (current != null) {
             add(checkNotNull(current))

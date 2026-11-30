@@ -1,5 +1,6 @@
 package de.ywegel.svenska.domain.quiz.compare
 
+import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.domain.quiz.FormsQuestion
 import de.ywegel.svenska.domain.words.variants
 
@@ -22,11 +23,11 @@ data class FormsVerdict(val genderCorrect: Boolean?, val forms: List<FormVerdict
  * Forms are compared exactly, without typo tolerance, as a single letter is what the forms card teaches: bilor is no
  * typo of bilar. Any variant counts, la and lade are both right for lade/la.
  */
-fun FormsQuestion.check(typed: FormsQuestion): FormsVerdict {
-    require(typed::class == this::class) { "Expected an answer to $this, but got $typed." }
+fun FormsQuestion.check(gender: Gender?, forms: List<String>): FormsVerdict {
+    require(forms.size == this.forms.size) { "Expected ${this.forms.size} forms, but got $forms." }
     return FormsVerdict(
-        genderCorrect = gender?.let { it == typed.gender },
-        forms = typed.forms.zip(forms) { typedForm, expected -> typedForm.checkForm(expected) },
+        genderCorrect = this.gender?.let { it == gender },
+        forms = forms.zip(this.forms) { typedForm, expected -> typedForm.checkForm(expected) },
     )
 }
 
