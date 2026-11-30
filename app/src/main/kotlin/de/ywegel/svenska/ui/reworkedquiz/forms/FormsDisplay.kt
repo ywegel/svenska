@@ -14,6 +14,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.domain.words.splitAtChange
@@ -69,7 +70,11 @@ fun FormsLine(
     Text(text, modifier = modifier, style = textStyle, color = color)
 }
 
-/** The forms in two columns with their labels, for when there is room to read them one by one. */
+/**
+ * The forms in two columns with their labels, for when there is room to read them one by one.
+ *
+ * @param rowSpacing Between the rows, smaller where the grid shares the room with more.
+ */
 @Composable
 fun FormsGrid(
     lemma: LabeledForm,
@@ -77,12 +82,13 @@ fun FormsGrid(
     forms: List<LabeledForm>,
     textStyle: TextStyle,
     modifier: Modifier = Modifier,
+    rowSpacing: Dp = Spacings.m,
 ) {
     val endingStyle = SpanStyle(color = groupEndingColor, fontWeight = FontWeight.Bold)
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacings.m),
-        verticalArrangement = Arrangement.spacedBy(Spacings.m),
+        verticalArrangement = Arrangement.spacedBy(rowSpacing),
         maxItemsInEachRow = 2,
     ) {
         FormCell(lemma.label, AnnotatedString(lemma.form), textStyle, Modifier.weight(1f))
@@ -102,7 +108,12 @@ private fun FormCell(label: String, form: AnnotatedString, textStyle: TextStyle,
 
 /** [FormsGrid] with the forms of the [vocabulary] and their names, its base form with the article for nouns. */
 @Composable
-fun VocabularyFormsGrid(vocabulary: Vocabulary, textStyle: TextStyle, modifier: Modifier = Modifier) {
+fun VocabularyFormsGrid(
+    vocabulary: Vocabulary,
+    textStyle: TextStyle,
+    modifier: Modifier = Modifier,
+    rowSpacing: Dp = Spacings.m,
+) {
     val labels = formLabels(vocabulary.wordGroup) ?: return
     val forms = labels.forms
         .zip(listOf(vocabulary.form1, vocabulary.form2, vocabulary.form3))
@@ -114,6 +125,7 @@ fun VocabularyFormsGrid(vocabulary: Vocabulary, textStyle: TextStyle, modifier: 
         forms = forms,
         textStyle = textStyle,
         modifier = modifier,
+        rowSpacing = rowSpacing,
     )
 }
 

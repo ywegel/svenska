@@ -27,18 +27,20 @@ import de.ywegel.svenska.ui.theme.SvenskaTheme
  * Scrolls if the content doesn't fit, e.g. with a large font scale.
  *
  * @param horizontalAlignment Of the content on the card. Unframed, the content always starts at the start edge.
+ * @param cardPadding Around the content on the card, smaller for content that needs the room.
  */
 @Composable
 fun PromptCard(
     framed: Boolean,
     modifier: Modifier = Modifier,
     horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+    cardPadding: Dp = Spacings.xl,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (framed) {
         QuizCard(modifier = modifier, contentPadding = PaddingValues()) {
             ScrollingPrompt(
-                padding = Spacings.xl,
+                padding = cardPadding,
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = horizontalAlignment,
                 modifier = Modifier.weight(1f),

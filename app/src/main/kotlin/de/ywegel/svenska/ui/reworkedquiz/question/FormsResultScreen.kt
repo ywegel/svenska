@@ -142,7 +142,8 @@ private fun formsResultTiers(
         ).reduce(TierHeight::plus).let { HeightTier(layout, it.fixed, it.text) }
 
     return listOf(
-        tier(FormsResultLayout.CARD, base = TierHeight(142.dp, 90.dp), rule = TierHeight(42.dp, 47.dp)),
+        // The rule stays one line on the card, so it is as high as its touch target with any font
+        tier(FormsResultLayout.CARD, base = TierHeight(126.dp, 90.dp), rule = TierHeight(60.dp, 0.dp)),
         tier(
             FormsResultLayout.TALL,
             base = TierHeight(150.dp, 90.dp),
@@ -222,17 +223,26 @@ private fun FormsCard(
     isTall: Boolean,
     modifier: Modifier,
 ) {
-    PromptCard(framed = true, modifier = modifier, horizontalAlignment = Alignment.Start) {
+    PromptCard(
+        framed = true,
+        modifier = modifier,
+        horizontalAlignment = Alignment.Start,
+        // The card shares the room above the keyboard with the translation row and the answer
+        cardPadding = if (isTall) Spacings.xl else Spacings.l,
+    ) {
         VocabularyFormsGrid(
             vocabulary = vocabulary,
             textStyle = if (isTall) SvenskaTheme.typography.headlineSmall else SvenskaTheme.typography.titleLarge,
+            rowSpacing = if (isTall) Spacings.m else Spacings.xs,
         )
         rule?.let {
-            HorizontalDivider(modifier = Modifier.padding(vertical = Spacings.xxs))
+            // The gap alone sets the rule apart where the card is tight
+            if (isTall) HorizontalDivider(modifier = Modifier.padding(vertical = Spacings.xxs))
             RuleHint(
                 groupEnding = it.groupEnding,
                 rule = it.rule,
-                reliability = it.reliability,
+                // Keeps the rule to one line. Tapping it explains the group, how reliable the rule is too
+                reliability = it.reliability.takeIf { isTall },
                 onClick = onRuleClick,
                 details = it.details.takeIf { isTall },
             )
@@ -298,12 +308,12 @@ private val previewRule = GroupRule(
     details = "The e drops: nyck*el* → nyckl*ar*. Also: en cykel, en fågel",
 )
 
-// Top bar, chips and action bar take 172 dp, 179 dp at font scale 1.3. So the content is 300, 390 and 525 dp: below
-// the card tier at 385 dp, above it and above the tall tier at 521 dp. With the larger font 440 dp, above its 432 dp.
+// Top bar, chips and action bar take 172 dp, 179 dp at font scale 1.3. So the content is 300, 344 and 525 dp: below
+// the card tier at 340 dp, above it and above the tall tier at 521 dp. With the larger font 380 dp, above its 373 dp.
 @Preview(widthDp = 360, heightDp = 472)
-@Preview(widthDp = 360, heightDp = 562)
+@Preview(widthDp = 360, heightDp = 516)
 @Preview(widthDp = 360, heightDp = 697)
-@Preview(widthDp = 360, heightDp = 619, fontScale = 1.3f)
+@Preview(widthDp = 360, heightDp = 559, fontScale = 1.3f)
 @Composable
 private fun FormsResultAfterWrongTranslationPreview() {
     SvenskaTheme {
@@ -333,8 +343,8 @@ private fun FormsResultAfterWrongTranslationPreview() {
     }
 }
 
-// The content is 330 dp, just above the card tier at 321 dp without the translation row
-@Preview(widthDp = 360, heightDp = 502)
+// The content is 280 dp, just above the card tier at 276 dp without the translation row
+@Preview(widthDp = 360, heightDp = 452)
 @Composable
 private fun VerbFormsResultPreview() {
     SvenskaTheme {
