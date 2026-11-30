@@ -61,6 +61,9 @@ abstract class QuizPoolDao {
     )
     abstract suspend fun countIntroducedSince(since: Long): Int
 
+    @Query("SELECT COUNT(*) FROM QuizPoolEntry WHERE introducedAt IS NULL")
+    abstract suspend fun countQueued(): Int
+
     /**
      * The next [limit] [QuizPoolStatus.QUEUED] words, first in, first out.
      */

@@ -9,4 +9,7 @@ import kotlin.time.Instant
 
 /** The start of the quiz day this instant belongs to, at [DAY_CUTOFF_HOUR]. */
 fun Instant.startOfQuizDay(timeZone: TimeZone): Instant =
-    LocalDate.fromEpochDays(toDayNumber(DAY_CUTOFF_HOUR, timeZone)).atTime(DAY_CUTOFF_HOUR, 0).toInstant(timeZone)
+    LocalDate.fromEpochDays(quizDayNumber(timeZone)).atTime(DAY_CUTOFF_HOUR, 0).toInstant(timeZone)
+
+/** The quiz day this instant belongs to, counted in days since the epoch. Quiz days start at [DAY_CUTOFF_HOUR]. */
+fun Instant.quizDayNumber(timeZone: TimeZone) = toDayNumber(DAY_CUTOFF_HOUR, timeZone)

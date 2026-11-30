@@ -7,13 +7,9 @@ import de.ywegel.svenska.data.db.ReviewDao
 import de.ywegel.svenska.data.db.VocabularyDao
 import de.ywegel.svenska.data.db.VocabularyDatabase
 import de.ywegel.svenska.data.db.VocabularyForms
-import de.ywegel.svenska.data.db.quiz.FsrsColumns
 import de.ywegel.svenska.data.db.quiz.QuizPoolEntry
-import de.ywegel.svenska.data.impl.quiz.toFsrsCard
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
-import de.ywegel.svenska.data.model.quiz.QuizCard
-import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.quiz.QuizPoolStatus
 import de.ywegel.svenska.data.model.quiz.QuizTranslationDirection
 import de.ywegel.svenska.data.model.quiz.VocabularyPoolState
@@ -92,24 +88,18 @@ class QuizPoolRepositoryImpl @Inject constructor(
             .filter { it.formsKey != null && it.formsKey !in existingFormsKeys }
     }
 
+    override suspend fun countQueued(): Int = quizDao.countQueued()
+
     override suspend fun queuedWords(limit: Int): List<Vocabulary> =
         if (limit > 0) quizDao.getQueued(limit) else emptyList()
 
-    override suspend fun introduce(words: List<Vocabulary>, forms: List<Vocabulary>, now: Instant): List<QuizCard> {
-        if (words.isEmpty() && forms.isEmpty()) return emptyList()
+    override suspend fun introduce(words: List<Vocabulary>, forms: List<Vocabulary>, now: Instant) {
+        if (words.isEmpty() && forms.isEmpty()) return
         quizDao.introduce(
             wordIds = words.map { it.id },
             formsKeysByRow = forms.associate { it.id to checkNotNull(it.formsKey) },
             now = now.toEpochMilliseconds(),
         )
-        val newCard = FsrsColumns.newCard(due = now.toEpochMilliseconds()).toFsrsCard()
-        return words.map { QuizCard(it, QuizFacet.SV_DE, newCard) } + forms.map {
-            QuizCard(
-                vocabulary = it,
-                facet = QuizFacet.FORMS,
-                fsrs = newCard,
-            )
-        }
     }
 
     private fun Vocabulary.toForms(): VocabularyForms {

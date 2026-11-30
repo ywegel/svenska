@@ -17,7 +17,7 @@ const val BACKLOG_LIMIT = 100
 
 /**
  * The new cards of today, within the daily limit: forms cards first, as their words are already known, then queued
- * words. Kept apart from starting the session, so a preview of the session can count the same.
+ * words.
  */
 internal class NewCardsPlanner(private val quizPoolRepository: QuizPoolRepository, private val timeZone: TimeZone) {
     suspend fun plan(dueCount: Int, now: Instant): NewCards {

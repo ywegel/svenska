@@ -2,7 +2,6 @@ package de.ywegel.svenska.data
 
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
-import de.ywegel.svenska.data.model.quiz.QuizCard
 import de.ywegel.svenska.data.model.quiz.VocabularyWithPoolState
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
@@ -44,6 +43,9 @@ interface QuizPoolRepository {
      */
     suspend fun formsCandidates(minSvDeStreak: Int): List<Vocabulary>
 
+    /** How many words wait in the pool to be introduced. */
+    suspend fun countQueued(): Int
+
     /**
      * The next [limit] queued words, first in, first out.
      */
@@ -52,8 +54,6 @@ interface QuizPoolRepository {
     /**
      * Introduces [words] with their SV_DE card and [forms] with their shared forms card in one transaction. The new
      * cards are due at [now].
-     *
-     * @return The new cards.
      */
-    suspend fun introduce(words: List<Vocabulary>, forms: List<Vocabulary>, now: Instant): List<QuizCard>
+    suspend fun introduce(words: List<Vocabulary>, forms: List<Vocabulary>, now: Instant)
 }
