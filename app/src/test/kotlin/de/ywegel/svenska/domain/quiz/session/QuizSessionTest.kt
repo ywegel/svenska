@@ -84,6 +84,39 @@ class QuizSessionTest {
     }
 
     @Test
+    fun `The card of an intro comes after four other items`() {
+        // Given
+        val session = QuizSession(listOf(QuizItem.WordIntro(item(1))) + items(2..6))
+
+        // When
+        session.answer()
+
+        // Then
+        expectThat(session.remaining()).containsExactly(item(2), item(3), item(4), item(5), item(1), item(6))
+    }
+
+    @Test
+    fun `The card of an intro near the end comes last`() {
+        // Given
+        val session = QuizSession(listOf(QuizItem.WordIntro(item(1)), item(2)))
+
+        // When
+        session.answer()
+
+        // Then
+        expectThat(session.remaining()).containsExactly(item(2), item(1))
+    }
+
+    @Test
+    fun `An intro has nothing to repeat`() {
+        // Given
+        val session = QuizSession(listOf(QuizItem.WordIntro(item(1))))
+
+        // When / Then
+        expectThrows<IllegalArgumentException> { session.answer(repeat = FORMS_OF_1) }
+    }
+
+    @Test
     fun `Only an item of the answered word can be repeated`() {
         // Given
         val session = QuizSession(items(2..3))

@@ -1,6 +1,6 @@
 package de.ywegel.svenska.domain.quiz.session
 
-// A few cards in between, so a wrong answer is not just copied from memory
+// A few cards in between, so an answer is not just copied from memory or from the intro
 private const val REPEAT_GAP = 4
 
 private const val ITEMS_PER_ROUND = 25
@@ -27,16 +27,18 @@ class QuizSession(items: List<QuizItem>) {
     }
 
     /**
-     * Moves on from the [current] item.
+     * Moves on from the [current] item. After a [QuizItem.Intro], its card comes a few items later.
      *
      * @param repeat The part to ask again a few items later, e.g. [QuizItem.Forms] if only the forms were wrong.
-     * `null` if everything was right. Must be of the same word.
+     * `null` if everything was right or for an intro. Must be of the same word.
      */
     fun answer(repeat: QuizItem? = null) {
         // Ignored once done, e.g. after a double tap on the last item
         val answered = queue.removeFirstOrNull() ?: return
         require(repeat == null || repeat.vocabulary.id == answered.vocabulary.id) { "Repeat of another word" }
+        require(repeat == null || answered !is QuizItem.Intro) { "Repeat of an intro" }
         answeredInRound++
-        repeat?.let { queue.add(minOf(REPEAT_GAP, queue.size), it) }
+        val comesLater = if (answered is QuizItem.Intro) answered.card else repeat
+        comesLater?.let { queue.add(minOf(REPEAT_GAP, queue.size), it) }
     }
 }
