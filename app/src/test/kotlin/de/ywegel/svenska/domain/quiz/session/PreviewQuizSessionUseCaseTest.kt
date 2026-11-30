@@ -92,7 +92,7 @@ class PreviewQuizSessionUseCaseTest {
 
         // Then
         expectThat(preview).isEqualTo(
-            QuizSessionPreview.NothingDue(nextDue = NOW + 2.hours, dueTomorrowCount = 1, isPoolEmpty = true),
+            QuizSessionPreview.NothingDue(nextDueIn = 2.hours, dueTomorrowCount = 1, isPoolEmpty = true),
         )
     }
 

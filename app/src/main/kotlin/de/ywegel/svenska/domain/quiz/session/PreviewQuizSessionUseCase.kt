@@ -5,6 +5,7 @@ import de.ywegel.svenska.data.QuizPoolRepository
 import kotlinx.datetime.TimeZone
 import javax.inject.Inject
 import kotlin.math.ceil
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 const val DUE_FORECAST_DAYS = 7
@@ -29,7 +30,7 @@ class PreviewQuizSessionUseCase @Inject constructor(
 
         if (plan.items.isEmpty()) {
             return QuizSessionPreview.NothingDue(
-                nextDue = plan.activeCards.filter { it.fsrs.due > now }.minOfOrNull { it.fsrs.due },
+                nextDueIn = plan.activeCards.filter { it.fsrs.due > now }.minOfOrNull { it.fsrs.due }?.let { it - now },
                 dueTomorrowCount = forecast[1],
                 isPoolEmpty = queuedCount == 0,
             )
@@ -67,7 +68,7 @@ sealed interface QuizSessionPreview {
         val dueForecast: List<Int>,
     ) : QuizSessionPreview
 
-    /** @property nextDue `null` if no card is scheduled at all yet. */
-    data class NothingDue(val nextDue: Instant?, val dueTomorrowCount: Int, val isPoolEmpty: Boolean) :
+    /** @property nextDueIn `null` if no card is scheduled at all yet. */
+    data class NothingDue(val nextDueIn: Duration?, val dueTomorrowCount: Int, val isPoolEmpty: Boolean) :
         QuizSessionPreview
 }

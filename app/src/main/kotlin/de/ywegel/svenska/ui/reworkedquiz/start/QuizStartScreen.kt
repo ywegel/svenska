@@ -70,6 +70,7 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import de.ywegel.svenska.R
 import de.ywegel.svenska.domain.quiz.session.BACKLOG_LIMIT
 import de.ywegel.svenska.domain.quiz.session.NEW_PER_DAY
+import de.ywegel.svenska.domain.quiz.session.QuizSessionPreview
 import de.ywegel.svenska.navigation.ReworkedQuizGraph
 import de.ywegel.svenska.ui.common.IconButton
 import de.ywegel.svenska.ui.common.TopAppTextBar
@@ -88,27 +89,7 @@ private const val PARTS_SEPARATOR = " · "
 sealed interface QuizStartState {
     data object Loading : QuizStartState
 
-    /**
-     * @property estimatedMinutes How long today's cards take, new ones included.
-     * @property backlogCount The due cards that are compared to the backlog limit.
-     * @property dueForecast Due cards per day, starting with today.
-     */
-    data class Ready(
-        val dueCount: Int,
-        val newWordsToday: Int,
-        val newFormsToday: Int,
-        val estimatedMinutes: Int,
-        val backlogCount: Int,
-        val poolWaitingCount: Int,
-        val dueForecast: List<Int>,
-    ) : QuizStartState
-
-    /** @property nextDueIn `null` if no card is scheduled at all yet. */
-    data class NothingDue(
-        val nextDueIn: Duration?,
-        val dueTomorrowCount: Int,
-        val isPoolEmpty: Boolean,
-    ) : QuizStartState
+    data class Loaded(val preview: QuizSessionPreview) : QuizStartState
 }
 
 @Destination<ReworkedQuizGraph>(start = true)
@@ -160,34 +141,34 @@ fun QuizStartScreen(
             }
         }
 
-        is QuizStartState.Ready -> QuizStartLayout(
+        is QuizStartState.Loaded -> QuizStartLayout(
             onNavigateUp = onNavigateUp,
             onOpenSettings = onOpenSettings,
             onFreePractice = onFreePractice,
         ) {
-            TodayCard(
-                dueCount = state.dueCount,
-                newWordsCount = state.newWordsToday,
-                newFormsCount = state.newFormsToday,
-                estimatedMinutes = state.estimatedMinutes,
-                onStart = onStart,
-            )
-            NewWordsCard(
-                poolWaitingCount = state.poolWaitingCount,
-                newPerDay = limits.newPerDay,
-                backlogCount = state.backlogCount,
-                backlogLimit = limits.backlogLimit,
-            )
-            DueForecast(dueCounts = state.dueForecast)
-        }
+            when (val preview = state.preview) {
+                is QuizSessionPreview.Ready -> {
+                    TodayCard(
+                        dueCount = preview.dueCount,
+                        newWordsCount = preview.newWordsCount,
+                        newFormsCount = preview.newFormsCount,
+                        estimatedMinutes = preview.estimatedMinutes,
+                        onStart = onStart,
+                    )
+                    NewWordsCard(
+                        poolWaitingCount = preview.queuedCount,
+                        newPerDay = limits.newPerDay,
+                        backlogCount = preview.backlogCount,
+                        backlogLimit = limits.backlogLimit,
+                    )
+                    DueForecast(dueCounts = preview.dueForecast)
+                }
 
-        is QuizStartState.NothingDue -> QuizStartLayout(
-            onNavigateUp = onNavigateUp,
-            onOpenSettings = onOpenSettings,
-            onFreePractice = onFreePractice,
-        ) {
-            NothingDueCard(nextDueIn = state.nextDueIn, dueTomorrowCount = state.dueTomorrowCount)
-            if (state.isPoolEmpty) EmptyPoolHint(onOpenWordLists = onOpenWordLists)
+                is QuizSessionPreview.NothingDue -> {
+                    NothingDueCard(nextDueIn = preview.nextDueIn, dueTomorrowCount = preview.dueTomorrowCount)
+                    if (preview.isPoolEmpty) EmptyPoolHint(onOpenWordLists = onOpenWordLists)
+                }
+            }
         }
     }
 }
@@ -489,14 +470,16 @@ private fun FreePracticeEntry(onFreePractice: () -> Unit, modifier: Modifier = M
 private fun QuizStartReadyPreview() {
     SvenskaTheme {
         QuizStartScreen(
-            state = QuizStartState.Ready(
-                dueCount = 34,
-                newWordsToday = 8,
-                newFormsToday = 2,
-                estimatedMinutes = 12,
-                backlogCount = 41,
-                poolWaitingCount = 23,
-                dueForecast = listOf(34, 18, 22, 9, 14, 6, 11),
+            state = QuizStartState.Loaded(
+                QuizSessionPreview.Ready(
+                    dueCount = 34,
+                    newWordsCount = 8,
+                    newFormsCount = 2,
+                    estimatedMinutes = 12,
+                    backlogCount = 41,
+                    queuedCount = 23,
+                    dueForecast = listOf(34, 18, 22, 9, 14, 6, 11),
+                ),
             ),
             limits = NewCardLimits(newPerDay = 10, backlogLimit = 100),
             onLimitsChange = {},
@@ -516,7 +499,9 @@ private fun QuizStartReadyPreview() {
 private fun QuizStartNothingDuePreview() {
     SvenskaTheme {
         QuizStartScreen(
-            state = QuizStartState.NothingDue(nextDueIn = 9.hours, dueTomorrowCount = 18, isPoolEmpty = true),
+            state = QuizStartState.Loaded(
+                QuizSessionPreview.NothingDue(nextDueIn = 9.hours, dueTomorrowCount = 18, isPoolEmpty = true),
+            ),
             limits = NewCardLimits(newPerDay = 10, backlogLimit = 100),
             onLimitsChange = {},
             onNavigateUp = {},
