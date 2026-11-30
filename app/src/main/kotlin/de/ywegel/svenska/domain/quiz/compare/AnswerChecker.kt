@@ -11,11 +11,28 @@ sealed interface AnswerVerdict {
 }
 
 /**
- * Decides whether a typed answer is correct, close enough to count as a typo, or wrong. Both words and sentences are accepte.
- * Typing a different known word is never a typo, even if it is only one letter away: andra is no typo of ändra.
+ * Decides whether a typed answer is correct, close enough to count as a typo, or wrong. Both words and sentences are
+ * accepted. Typing a different known word is never a typo, even if it is only one letter away: andra is no typo of
+ * ändra.
+ *
+ * @param translationsByWord The known words with their translations, to tell another word with the same translation. A
+ * word can be known without a translation.
  */
-class AnswerChecker(knownWords: Collection<String>) {
-    private val knownWords = knownWords.mapTo(HashSet()) { it.comparable() }
+class AnswerChecker(translationsByWord: Map<String, Collection<String>>) {
+    private val translationsByWord = translationsByWord.entries
+        .groupBy({ it.key.comparable() }, { it.value })
+        .mapValues { (_, translations) -> translations.flatten().mapTo(HashSet()) { it.comparable() } }
+
+    /**
+     * Whether [typed] is another known word with the same [translation] as [expected], e.g. god when bra is asked for
+     * "gut". Such an answer is not wrong, just not the wanted word, so the user gets a second try. Only an exact match
+     * counts, a typo of another word is not guessed at.
+     */
+    fun isOtherWordWithSameTranslation(typed: String, expected: String, translation: String): Boolean {
+        val comparableTyped = typed.comparable()
+        return comparableTyped != expected.comparable() &&
+            translation.comparable() in translationsByWord[comparableTyped].orEmpty()
+    }
 
     /**
      * Checks each word on its own, so short words keep their strict tolerance: en is no typo of ett, even in a long
@@ -48,7 +65,7 @@ class AnswerChecker(knownWords: Collection<String>) {
 
         return when {
             comparableTyped == comparableExpected -> AnswerVerdict.Correct
-            comparableTyped in knownWords -> AnswerVerdict.Wrong
+            comparableTyped in translationsByWord -> AnswerVerdict.Wrong
             // Each letter of length difference costs at least one edit, so the table is not needed
             abs(comparableTyped.length - comparableExpected.length) > allowedEdits -> AnswerVerdict.Wrong
             else -> typoOrWrong(typed.trim(), expected.trim(), allowedEdits)

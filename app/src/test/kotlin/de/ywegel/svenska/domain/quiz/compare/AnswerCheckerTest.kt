@@ -12,7 +12,9 @@ import strikt.assertions.isA
 import strikt.assertions.isEqualTo
 
 class AnswerCheckerTest {
-    private val checker = AnswerChecker(knownWords = listOf("andra", "ändra", "bil", "bilar", "s${NFD_A_RING}g"))
+    private val checker = AnswerChecker(
+        translationsByWord = listOf("andra", "ändra", "bil", "bilar", "s${NFD_A_RING}g").associateWith { emptyList() },
+    )
 
     @ParameterizedTest
     @MethodSource("correctCases")
@@ -75,7 +77,38 @@ class AnswerCheckerTest {
         )
     }
 
+    @ParameterizedTest
+    @MethodSource("sameTranslationCases")
+    fun `only another known word with the same translation gets a second try`(
+        typed: String,
+        expected: Boolean,
+    ) {
+        // Given
+        val checker = AnswerChecker(
+            translationsByWord = mapOf(
+                "bra" to listOf("gut"),
+                "god" to listOf("Gut", "lecker"),
+                "bil" to listOf("Auto"),
+            ),
+        )
+
+        // When
+        val result = checker.isOtherWordWithSameTranslation(typed, expected = "bra", translation = "gut")
+
+        // Then
+        expectThat(result).isEqualTo(expected)
+    }
+
     companion object {
+        @JvmStatic
+        fun sameTranslationCases(): List<Arguments> = listOf(
+            argumentSet("another word with the same translation", "god", true),
+            argumentSet("in different case", " God ", true),
+            argumentSet("the asked word itself", "bra", false),
+            argumentSet("a typo of the other word", "godd", false),
+            argumentSet("a known word with another translation", "bil", false),
+        )
+
         private const val NFD_A_RING = "a\u030A"
 
         @JvmStatic
