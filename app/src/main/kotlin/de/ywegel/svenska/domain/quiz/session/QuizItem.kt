@@ -19,4 +19,19 @@ sealed interface QuizItem {
 
     /** The Swedish word is shown, only the forms are typed. */
     data class Forms(override val vocabulary: Vocabulary) : QuizItem
+
+    /** Shows something new, nothing is typed. Its [card] asks it a few items later. */
+    sealed interface Intro : QuizItem {
+        val card: QuizItem
+    }
+
+    /** Shows a new word before its first card. */
+    data class WordIntro(override val card: SvDe) : Intro {
+        override val vocabulary: Vocabulary get() = card.vocabulary
+    }
+
+    /** Shows the forms of a word before they are asked the first time, by a [Forms] or [DeSv] card. */
+    data class FormsIntro(override val card: QuizItem) : Intro {
+        override val vocabulary: Vocabulary get() = card.vocabulary
+    }
 }

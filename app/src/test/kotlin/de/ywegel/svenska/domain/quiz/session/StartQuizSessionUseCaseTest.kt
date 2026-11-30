@@ -66,7 +66,7 @@ class StartQuizSessionUseCaseTest {
     }
 
     @Test
-    fun `New words are spread between the due ones`() = runTest {
+    fun `New words are spread between the due ones as intros`() = runTest {
         // Given
         val due = (10..13).map { vocabulary(id = it) }
         val cards = QuizCardRepositoryFake(*due.map { card(it, QuizFacet.SV_DE, due = NOW) }.toTypedArray())
@@ -76,7 +76,27 @@ class StartQuizSessionUseCaseTest {
         val items = start(pool, cards)
 
         // Then
-        expectThat(items.map { it.vocabulary.id }).containsExactly(BIL.id, 10, 11, KATT.id, 12, 13)
+        expectThat(items.map { it::class to it.vocabulary.id }).containsExactly(
+            QuizItem.WordIntro::class to BIL.id,
+            QuizItem.SvDe::class to 10,
+            QuizItem.SvDe::class to 11,
+            QuizItem.WordIntro::class to KATT.id,
+            QuizItem.SvDe::class to 12,
+            QuizItem.SvDe::class to 13,
+        )
+    }
+
+    @Test
+    fun `New forms get a forms intro, the due SV_DE card of their word none`() = runTest {
+        // Given
+        val cards = QuizCardRepositoryFake(card(HUS, QuizFacet.SV_DE, due = NOW))
+        val pool = QuizPoolRepositoryFake(formsCandidates = listOf(HUS))
+
+        // When
+        val items = start(pool, cards)
+
+        // Then
+        expectThat(items).containsExactly(QuizItem.FormsIntro(QuizItem.Forms(HUS)), QuizItem.SvDe(HUS))
     }
 
     @Test
@@ -114,7 +134,7 @@ class StartQuizSessionUseCaseTest {
         val items = start(pool, cards)
 
         // Then
-        expectThat(items).containsExactly(QuizItem.DeSv(HUS, withForms = true))
+        expectThat(items).containsExactly(QuizItem.FormsIntro(QuizItem.DeSv(HUS, withForms = true)))
     }
 
     @Test
