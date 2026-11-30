@@ -152,6 +152,20 @@ class QuizPoolRepositoryImplTest : RobolectricTest() {
     }
 
     @Test
+    fun `Only queued words count as queued`() = runTest {
+        // Given
+        insert(word(id = 2), queued().copy(vocabularyId = 2))
+        insert(word(id = 3), queued().copy(vocabularyId = 3))
+        insert(word(id = 4), active().copy(vocabularyId = 4))
+
+        // When
+        val count = repository.countQueued()
+
+        // Then
+        expectThat(count).isEqualTo(2)
+    }
+
+    @Test
     fun `Only active rows with the streak, forms and no forms that need review are forms candidates`() = runTest {
         // Given
         insert(word(id = 2, word = "bil"), readyForForms().copy(vocabularyId = 2))
@@ -224,11 +238,9 @@ class QuizPoolRepositoryImplTest : RobolectricTest() {
         val now = Instant.fromEpochMilliseconds(TODAY)
 
         // When
-        val cards = repository.introduce(words = listOf(newWord), forms = listOf(formsWord), now = now)
+        repository.introduce(words = listOf(newWord), forms = listOf(formsWord), now = now)
 
         // Then
-        expectThat(cards.map { it.vocabulary.id to it.facet })
-            .containsExactly(2 to QuizFacet.SV_DE, 3 to QuizFacet.FORMS)
         expectThat(dao.get(2)?.introducedAt).isEqualTo(TODAY)
         expectThat(dao.get(3)?.formsIntroducedAt).isEqualTo(TODAY)
         expectThat(reviewDao.getTranslationCard(2, QuizTranslationDirection.SV_DE)?.fsrs?.due).isEqualTo(TODAY)
