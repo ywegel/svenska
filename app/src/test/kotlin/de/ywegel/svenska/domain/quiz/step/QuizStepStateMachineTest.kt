@@ -132,14 +132,14 @@ class QuizStepStateMachineTest {
     }
 
     @Nested
-    inner class ShowAnswer {
+    inner class RevealAnswer {
         @Test
-        fun `Showing the answer checks an empty translation`() {
+        fun `Revealing the answer checks an empty translation`() {
             // Given
             val step = QuizStep.TranslationAsked(LAMPA, SV_DE, SHOWN_AT)
 
             // When
-            val next = step.on(QuizStepEvent.ShowAnswer(NOW), checker)
+            val next = step.on(QuizStepEvent.RevealAnswer(NOW), checker)
 
             // Then
             expectThat(next).isEqualTo(
@@ -149,7 +149,7 @@ class QuizStepStateMachineTest {
     }
 
     @Nested
-    inner class CheckFormsAndShowForms {
+    inner class CheckFormsAndRevealForms {
         @Test
         fun `Checked forms are answered, keeping the translation`() {
             // Given
@@ -177,13 +177,13 @@ class QuizStepStateMachineTest {
         }
 
         @Test
-        fun `Showing the forms checks one empty field per form`() {
+        fun `Revealing the forms checks one empty field per form`() {
             // Given
             val verbForms = FormsQuestion.Verb(past = "kände", supine = "känt")
             val step = QuizStep.FormsAsked(vocabulary(word = "känna"), verbForms, translation = null, SHOWN_AT)
 
             // When
-            val next = step.on(QuizStepEvent.ShowForms(NOW), checker)
+            val next = step.on(QuizStepEvent.RevealForms(NOW), checker)
 
             // Then
             expectThat(next).isA<QuizStep.FormsAnswered>().get { check }.and {
@@ -325,9 +325,9 @@ class QuizStepStateMachineTest {
                     QuizStepEvent.CheckTranslation(typed = "lamp", now = NOW),
                 ),
                 argumentSet(
-                    "answer shown twice",
+                    "answer revealed twice",
                     QuizStep.TranslationAnswered(LAMPA, WRONG_TRANSLATION),
-                    QuizStepEvent.ShowAnswer(NOW),
+                    QuizStepEvent.RevealAnswer(NOW),
                 ),
                 argumentSet(
                     "forms checked while the translation is asked",
@@ -335,9 +335,9 @@ class QuizStepStateMachineTest {
                     QuizStepEvent.CheckForms(typedForms, now = NOW),
                 ),
                 argumentSet(
-                    "forms shown twice",
+                    "forms revealed twice",
                     QuizStep.FormsAnswered(LAMPA, translation = null, WRONG_FORMS),
-                    QuizStepEvent.ShowForms(NOW),
+                    QuizStepEvent.RevealForms(NOW),
                 ),
                 argumentSet(
                     "override of an intro",

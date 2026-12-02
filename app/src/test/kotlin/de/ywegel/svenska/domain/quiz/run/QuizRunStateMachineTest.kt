@@ -51,10 +51,10 @@ class QuizRunStateMachineTest {
         val running = running(session)
 
         // When
-        val state = running.on(QuizRunEvent.Step(QuizStepEvent.ShowAnswer(NOW)), checker)
+        val state = running.on(QuizRunEvent.Step(QuizStepEvent.RevealAnswer(NOW)), checker)
 
         // Then: how the step changes is tested in QuizStepStateMachineTest
-        val step = checkNotNull(running.step.on(QuizStepEvent.ShowAnswer(NOW), checker))
+        val step = checkNotNull(running.step.on(QuizStepEvent.RevealAnswer(NOW), checker))
         expectThat(state).isEqualTo(running.copy(step = step))
     }
 
@@ -183,7 +183,7 @@ class QuizRunStateMachineTest {
             ),
             Arguments.of(
                 QuizRunState.Break(QuizSession(items(1..1)), STATS),
-                QuizRunEvent.Step(QuizStepEvent.ShowAnswer(NOW)),
+                QuizRunEvent.Step(QuizStepEvent.RevealAnswer(NOW)),
             ),
             Arguments.of(QuizRunState.Summary(STATS), QuizRunEvent.Continue(NOW)),
             Arguments.of(QuizRunState.Summary(STATS), QuizRunEvent.Finish),

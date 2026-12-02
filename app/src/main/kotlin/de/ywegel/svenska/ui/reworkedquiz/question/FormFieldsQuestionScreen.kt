@@ -62,7 +62,7 @@ fun FormFieldsQuestionScreen(
     answers: List<String>,
     onAnswerChange: (index: Int, answer: String) -> Unit,
     onCheck: () -> Unit,
-    onShowForms: () -> Unit,
+    onRevealForms: () -> Unit,
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit,
@@ -81,8 +81,8 @@ fun FormFieldsQuestionScreen(
             QuizActionBar(
                 primary = PrimaryQuizAction.CHECK,
                 onPrimaryClick = onCheck,
-                secondary = SecondaryQuizAction.ShowForms,
-                onSecondaryClick = onShowForms,
+                secondary = SecondaryQuizAction.RevealForms,
+                onSecondaryClick = onRevealForms,
             )
         },
         modifier = modifier,
@@ -256,7 +256,7 @@ private fun VerbFormsPreview() {
             answers = listOf("skrev", ""),
             onAnswerChange = { _, _ -> },
             onCheck = {},
-            onShowForms = {},
+            onRevealForms = {},
         ) {
             QuizTopBar(answeredCount = 17, remainingCount = 21, onClose = {}, onEditWord = {})
         }
@@ -290,7 +290,7 @@ private fun AdjectiveFormsAfterWrongTranslationPreview() {
             answers = listOf("litet", "sm"),
             onAnswerChange = { _, _ -> },
             onCheck = {},
-            onShowForms = {},
+            onRevealForms = {},
         ) {
             QuizTopBar(answeredCount = 18, remainingCount = 20, onClose = {}, onEditWord = {})
         }

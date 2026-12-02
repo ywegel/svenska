@@ -47,7 +47,7 @@ class CardEndTest {
         fun formsAnswers() = listOf(
             Arguments.of(NOUN, TypedForms(Gender.Ultra, listOf("bilar")), "en|bilar"),
             Arguments.of(NOUN, TypedForms(Gender.Neutra, listOf("bilor")), "ett|bilor"),
-            // "Show forms" keeps an empty part per asked field
+            // "Reveal forms" keeps an empty part per asked field
             Arguments.of(NOUN, TypedForms(gender = null, listOf("")), "|"),
             Arguments.of(VERB, TypedForms(gender = null, listOf("köpte", "köpt")), "köpte|köpt"),
         )

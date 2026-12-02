@@ -12,8 +12,8 @@ fun QuizStep.on(event: QuizStepEvent, checker: AnswerChecker): QuizStep? = when 
     is QuizStepEvent.CheckTranslation ->
         (this as? QuizStep.TranslationAsked)?.checkTranslation(event.typed, event.now, checker)
     is QuizStepEvent.CheckForms -> (this as? QuizStep.FormsAsked)?.checkForms(event.typed, event.now)
-    is QuizStepEvent.ShowAnswer -> (this as? QuizStep.TranslationAsked)?.checkTranslation("", event.now, checker)
-    is QuizStepEvent.ShowForms -> (this as? QuizStep.FormsAsked)?.let { it.checkForms(it.emptyForms(), event.now) }
+    is QuizStepEvent.RevealAnswer -> (this as? QuizStep.TranslationAsked)?.checkTranslation("", event.now, checker)
+    is QuizStepEvent.RevealForms -> (this as? QuizStep.FormsAsked)?.let { it.checkForms(it.emptyForms(), event.now) }
     is QuizStepEvent.Override -> overridden(event.override)
     QuizStepEvent.UndoOverride -> overridden(null)
 }

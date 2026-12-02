@@ -56,7 +56,7 @@ fun NounFormsQuestionScreen(
     plural: String,
     onPluralChange: (String) -> Unit,
     onCheck: () -> Unit,
-    onShowForms: () -> Unit,
+    onRevealForms: () -> Unit,
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit,
@@ -82,8 +82,8 @@ fun NounFormsQuestionScreen(
             QuizActionBar(
                 primary = PrimaryQuizAction.CHECK,
                 onPrimaryClick = onCheck,
-                secondary = SecondaryQuizAction.ShowForms,
-                onSecondaryClick = onShowForms,
+                secondary = SecondaryQuizAction.RevealForms,
+                onSecondaryClick = onRevealForms,
             )
         },
         modifier = modifier,
@@ -227,7 +227,7 @@ private fun NounFormsAfterWrongTranslationPreview() {
             plural = "nyckl",
             onPluralChange = {},
             onCheck = {},
-            onShowForms = {},
+            onRevealForms = {},
         ) {
             QuizTopBar(answeredCount = 15, remainingCount = 23, onClose = {}, onEditWord = {})
         }
@@ -250,7 +250,7 @@ private fun NounFormsOnlyPreview() {
             plural = "",
             onPluralChange = {},
             onCheck = {},
-            onShowForms = {},
+            onRevealForms = {},
         ) {
             QuizTopBar(answeredCount = 15, remainingCount = 23, onClose = {}, onEditWord = {})
         }

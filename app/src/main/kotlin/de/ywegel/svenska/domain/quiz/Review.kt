@@ -10,7 +10,7 @@ import kotlin.time.Instant
  * One answered facet of a [vocabulary], as [SubmitReviewUseCase] saves it.
  *
  * @property rating The final rating, an override included.
- * @property rawAnswer What was typed, empty for "Show answer".
+ * @property rawAnswer What was typed, empty for "Reveal answer".
  */
 data class Review(
     val vocabulary: Vocabulary,

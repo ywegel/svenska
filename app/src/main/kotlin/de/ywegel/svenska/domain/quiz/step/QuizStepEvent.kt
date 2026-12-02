@@ -8,9 +8,9 @@ sealed interface QuizStepEvent {
 
     data class CheckForms(val typed: TypedForms, val now: Instant) : QuizStepEvent
 
-    data class ShowAnswer(val now: Instant) : QuizStepEvent
+    data class RevealAnswer(val now: Instant) : QuizStepEvent
 
-    data class ShowForms(val now: Instant) : QuizStepEvent
+    data class RevealForms(val now: Instant) : QuizStepEvent
 
     // With translation and forms, both can be overridden separately: the translation until the forms are checked, then the forms
     data class Override(val override: RatingOverride) : QuizStepEvent

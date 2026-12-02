@@ -59,7 +59,7 @@ sealed interface QuizStep {
     ) : QuizStep
 }
 
-/** A checked translation with all a review of its facet needs. "Show answer" is an empty [typed] that is wrong. */
+/** A checked translation with all a review of its facet needs. "Reveal answer" is an empty [typed] that is wrong. */
 data class TranslationCheck(
     val question: TranslationQuestion,
     val typed: String,
@@ -86,7 +86,7 @@ data class TranslationCheck(
  */
 data class TypedForms(val gender: Gender?, val forms: List<String>)
 
-/** Checked forms with all a review of the forms card needs. "Show forms" is empty [typed] forms that are wrong. */
+/** Checked forms with all a review of the forms card needs. "Reveal forms" is empty [typed] forms that are wrong. */
 data class FormsCheck(
     val typed: TypedForms,
     val verdict: FormsVerdict,

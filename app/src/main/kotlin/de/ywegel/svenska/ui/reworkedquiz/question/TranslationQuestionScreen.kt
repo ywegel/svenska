@@ -66,7 +66,7 @@ fun TranslationQuestionScreen(
     answer: String,
     onAnswerChange: (String) -> Unit,
     onCheck: () -> Unit,
-    onShowAnswer: () -> Unit,
+    onRevealAnswer: () -> Unit,
     onFormsNeedReviewClick: () -> Unit,
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
@@ -88,8 +88,8 @@ fun TranslationQuestionScreen(
             QuizActionBar(
                 primary = PrimaryQuizAction.CHECK,
                 onPrimaryClick = onCheck,
-                secondary = SecondaryQuizAction.ShowAnswer,
-                onSecondaryClick = onShowAnswer,
+                secondary = SecondaryQuizAction.RevealAnswer,
+                onSecondaryClick = onRevealAnswer,
             )
         },
         modifier = modifier,
@@ -268,7 +268,7 @@ private fun SvDeQuestionPreview() {
             answer = "Wnad",
             onAnswerChange = {},
             onCheck = {},
-            onShowAnswer = {},
+            onRevealAnswer = {},
             onFormsNeedReviewClick = {},
         ) {
             QuizTopBar(answeredCount = 12, remainingCount = 26, onClose = {}, onEditWord = {})
@@ -293,7 +293,7 @@ private fun DeSvSecondTryQuestionPreview() {
             answer = "",
             onAnswerChange = {},
             onCheck = {},
-            onShowAnswer = {},
+            onRevealAnswer = {},
             onFormsNeedReviewClick = {},
         ) {
             QuizTopBar(answeredCount = 20, remainingCount = 19, onClose = {}, onEditWord = {})
@@ -312,7 +312,7 @@ private fun DeSvFormsNeedReviewQuestionPreview() {
             answer = "kla",
             onAnswerChange = {},
             onCheck = {},
-            onShowAnswer = {},
+            onRevealAnswer = {},
             onFormsNeedReviewClick = {},
         ) {
             QuizTopBar(answeredCount = 13, remainingCount = 25, onClose = {}, onEditWord = {})
