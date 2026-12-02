@@ -15,12 +15,3 @@ sealed interface QuizRunState {
     data class Summary(val stats: SessionStats) : QuizRunState
 }
 
-/** Counts the first rating per card, an override included. Repeats and intros don't count. */
-data class SessionStats(
-    val rightCount: Int = 0,
-    val toRepeatCount: Int = 0,
-    val newWordsCount: Int = 0,
-    val newFormsCount: Int = 0,
-) {
-    val newCount: Int get() = newWordsCount + newFormsCount
-}

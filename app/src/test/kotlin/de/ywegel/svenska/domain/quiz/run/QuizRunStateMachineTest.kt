@@ -63,32 +63,38 @@ class QuizRunStateMachineTest {
         // Given
         val session = QuizSession(items(1..2))
 
-        // When
-        val state = wrong(session).on(QuizRunEvent.CardDone(NOW), checker)
+        val running = wrong(session)
 
-        // Then
-        expectThat(state).isEqualTo(running(session.answer(repeat = item(1))))
+        // When
+        val state = running.on(QuizRunEvent.CardDone(NOW), checker)
+
+        // Then: how the card counts is tested in SessionStatsTest
+        expectThat(state).isEqualTo(running(session.answer(repeat = item(1)), SessionStats().counted(running.step)))
     }
 
     @Test
     fun `The last done card ends the session with its stats`() {
+        // Given
+        val running = done(QuizSession(items(1..1)), STATS)
+
         // When
-        val state = done(QuizSession(items(1..1)), STATS).on(QuizRunEvent.CardDone(NOW), checker)
+        val state = running.on(QuizRunEvent.CardDone(NOW), checker)
 
         // Then
-        expectThat(state).isEqualTo(QuizRunState.Summary(STATS))
+        expectThat(state).isEqualTo(QuizRunState.Summary(STATS.counted(running.step)))
     }
 
     @Test
     fun `A done card at the end of a round takes a break`() {
         // Given
         val session = QuizSession(items(1..30)).answer(times = 24)
+        val running = done(session, STATS)
 
         // When
-        val state = done(session, STATS).on(QuizRunEvent.CardDone(NOW), checker)
+        val state = running.on(QuizRunEvent.CardDone(NOW), checker)
 
         // Then
-        expectThat(state).isEqualTo(QuizRunState.Break(session.answer(), STATS))
+        expectThat(state).isEqualTo(QuizRunState.Break(session.answer(), STATS.counted(running.step)))
     }
 
     @Test
