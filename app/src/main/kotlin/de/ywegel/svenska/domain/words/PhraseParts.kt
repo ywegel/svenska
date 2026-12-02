@@ -1,5 +1,7 @@
 package de.ywegel.svenska.domain.words
 
+import de.ywegel.svenska.data.model.Vocabulary
+
 data class PhraseParts(val prefix: String, val word: String, val suffix: String)
 
 private val wordRegex = Regex("""\S+""")
@@ -19,3 +21,8 @@ fun splitPhrase(phrase: String, isVerb: Boolean): PhraseParts {
         suffix = phrase.substring(changingWord.range.last + 1).trim(),
     )
 }
+
+/** The whole phrase with [form] as its changing word, e.g. "känner sig" for the present of känna sig. */
+fun Vocabulary.withAffixes(form: String = word): String = listOf(wordPrefix, form, wordSuffix)
+    .filter { it.isNotBlank() }
+    .joinToString(" ")

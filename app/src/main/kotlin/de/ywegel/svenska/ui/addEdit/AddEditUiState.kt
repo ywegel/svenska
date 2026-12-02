@@ -7,6 +7,7 @@ import de.ywegel.svenska.domain.words.FormBuilder
 import de.ywegel.svenska.domain.words.WordGroupMatcher
 import de.ywegel.svenska.domain.words.formCount
 import de.ywegel.svenska.domain.words.splitEndings
+import de.ywegel.svenska.domain.words.withAffixes
 import de.ywegel.svenska.ui.addEdit.models.ViewWordGroup
 import de.ywegel.svenska.ui.addEdit.models.ViewWordSubGroup
 import de.ywegel.svenska.ui.common.vocabulary.HighlightUtils
@@ -105,9 +106,7 @@ data class AddEditUiState(
                 selectedWordGroup = ViewWordGroup.fromWordGroup(vocabulary.wordGroup),
                 selectedSubGroup = ViewWordSubGroup.fromWordGroup(vocabulary.wordGroup),
                 gender = vocabulary.gender ?: Gender.defaultIfEmpty,
-                wordWithAnnotation = listOf(vocabulary.wordPrefix, wordWithStars, vocabulary.wordSuffix)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" "),
+                wordWithAnnotation = vocabulary.withAffixes(wordWithStars),
                 chosenChangingIndex = vocabulary.wordPrefix.split(" ").count { it.isNotBlank() },
                 translation = vocabulary.translation,
                 endings = vocabulary.ending,
