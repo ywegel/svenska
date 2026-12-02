@@ -10,7 +10,6 @@ import strikt.api.expectThrows
 import strikt.assertions.containsExactly
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
-import strikt.assertions.isNull
 import strikt.assertions.isTrue
 
 class QuizSessionTest {
@@ -20,10 +19,10 @@ class QuizSessionTest {
         val session = QuizSession(items(1..6))
 
         // When
-        session.answer(repeat = FORMS_OF_1)
+        val answered = session.answer(repeat = FORMS_OF_1)
 
         // Then
-        expectThat(session.remaining()).containsExactly(item(2), item(3), item(4), item(5), FORMS_OF_1, item(6))
+        expectThat(answered.remaining()).containsExactly(item(2), item(3), item(4), item(5), FORMS_OF_1, item(6))
     }
 
     @Test
@@ -32,10 +31,10 @@ class QuizSessionTest {
         val session = QuizSession(items(1..2))
 
         // When
-        session.answer(repeat = FORMS_OF_1)
+        val answered = session.answer(repeat = FORMS_OF_1)
 
         // Then
-        expectThat(session.remaining()).containsExactly(item(2), FORMS_OF_1)
+        expectThat(answered.remaining()).containsExactly(item(2), FORMS_OF_1)
     }
 
     @ParameterizedTest
@@ -49,38 +48,35 @@ class QuizSessionTest {
         val session = QuizSession(items(1..itemCount))
 
         // When
-        repeat(answered) { session.answer() }
+        val answeredSession = session.answer(times = answered)
 
         // Then
-        expectThat(session.isEndOfRound).isEqualTo(expected)
+        expectThat(answeredSession.isEndOfRound).isEqualTo(expected)
     }
 
     @Test
     fun `After continuing, the next round ends after another 25 items`() {
         // Given
-        val session = QuizSession(items(1..60))
-        repeat(25) { session.answer() }
+        val session = QuizSession(items(1..60)).answer(times = 25)
 
         // When
-        session.continueRound()
+        val continued = session.continueRound()
 
         // Then
-        expectThat(session.isEndOfRound).isFalse()
-        repeat(25) { session.answer() }
-        expectThat(session.isEndOfRound).isTrue()
+        expectThat(continued.isEndOfRound).isFalse()
+        expectThat(continued.answer(times = 25).isEndOfRound).isTrue()
     }
 
     @Test
     fun `Answering a done session does nothing`() {
         // Given
-        val session = QuizSession(items(1..1))
-        session.answer()
+        val session = QuizSession(items(1..1)).answer()
 
         // When
-        session.answer()
+        val answered = session.answer()
 
         // Then
-        expectThat(session.current).isNull()
+        expectThat(answered).isEqualTo(session)
     }
 
     @Test
@@ -89,10 +85,10 @@ class QuizSessionTest {
         val session = QuizSession(listOf(QuizItem.WordIntro(item(1))) + items(2..6))
 
         // When
-        session.answer()
+        val answered = session.answer()
 
         // Then
-        expectThat(session.remaining()).containsExactly(item(2), item(3), item(4), item(5), item(1), item(6))
+        expectThat(answered.remaining()).containsExactly(item(2), item(3), item(4), item(5), item(1), item(6))
     }
 
     @Test
@@ -101,10 +97,10 @@ class QuizSessionTest {
         val session = QuizSession(listOf(QuizItem.WordIntro(item(1)), item(2)))
 
         // When
-        session.answer()
+        val answered = session.answer()
 
         // Then
-        expectThat(session.remaining()).containsExactly(item(2), item(1))
+        expectThat(answered.remaining()).containsExactly(item(2), item(1))
     }
 
     @Test
@@ -131,24 +127,23 @@ class QuizSessionTest {
         val session = QuizSession(listOf(item(1), item(2), FORMS_OF_1, item(3)))
 
         // When
-        session.skipWord(vocabularyId = 1)
+        val skipped = session.skipWord(vocabularyId = 1)
 
         // Then
-        expectThat(session.remaining()).containsExactly(item(2), item(3))
+        expectThat(skipped.remaining()).containsExactly(item(2), item(3))
     }
 
     @Test
     fun `Skipping a word does not count toward the round`() {
         // Given
-        val session = QuizSession(items(1..30))
-        repeat(24) { session.answer() }
+        val session = QuizSession(items(1..30)).answer(times = 24)
 
         // When
-        session.skipWord(vocabularyId = 25)
+        val skipped = session.skipWord(vocabularyId = 25)
 
         // Then
-        expectThat(session.isEndOfRound).isFalse()
-        expectThat(session.current).isEqualTo(item(26))
+        expectThat(skipped.isEndOfRound).isFalse()
+        expectThat(skipped.current).isEqualTo(item(26))
     }
 
     @Test
@@ -157,10 +152,10 @@ class QuizSessionTest {
         val session = QuizSession(items(1..3))
 
         // When
-        session.answer(repeat = FORMS_OF_1)
+        val answered = session.answer(repeat = FORMS_OF_1)
 
         // Then
-        expectThat(session.remainingCount).isEqualTo(3)
+        expectThat(answered.remainingCount).isEqualTo(3)
     }
 
     private fun QuizSession.remaining(): List<QuizItem> = buildList {
@@ -169,6 +164,8 @@ class QuizSessionTest {
             answer()
         }
     }
+
+    private fun QuizSession.answer(times: Int): QuizSession = (1..times).fold(this) { session, _ -> session.answer() }
 
     companion object {
         private val FORMS_OF_1 = QuizItem.Forms(vocabulary(id = 1))
