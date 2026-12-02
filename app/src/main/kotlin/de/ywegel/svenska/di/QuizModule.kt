@@ -9,6 +9,7 @@ import kotlinx.datetime.TimeZone
 import one.felsen.fsrskt.fsrs6.FsrsDayCounter
 import one.felsen.fsrskt.fsrs6.FsrsScheduler
 import javax.inject.Singleton
+import kotlin.time.Clock
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -16,6 +17,9 @@ object QuizModule {
     @Singleton
     @Provides
     fun provideTimeZone(): TimeZone = TimeZone.currentSystemDefault()
+
+    @Provides
+    fun provideClock(): Clock = Clock.System
 
     @Singleton
     @Provides
