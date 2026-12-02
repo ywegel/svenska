@@ -107,6 +107,6 @@ data class FormsCheck(
 // A pause in the middle of a question, e.g. with the phone put away, would otherwise count as thinking time
 private val MAX_REVIEW_DURATION = 60.seconds
 
-private fun reviewDuration(shownAt: Instant, checkedAt: Instant): Duration =
+internal fun reviewDuration(shownAt: Instant, checkedAt: Instant): Duration =
     minOf(checkedAt - shownAt, MAX_REVIEW_DURATION)
 
