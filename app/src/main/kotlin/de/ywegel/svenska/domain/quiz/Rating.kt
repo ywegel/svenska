@@ -40,3 +40,7 @@ val FsrsRating.availableOverride: RatingOverride?
         FsrsRating.GOOD -> RatingOverride.EASY
         FsrsRating.EASY -> null
     }
+
+/** The override a check with this automatic rating offers, `null` once it is overridden or if there is none. */
+fun FsrsRating.availableOverride(current: RatingOverride?): RatingOverride? =
+    if (current == null) availableOverride else null

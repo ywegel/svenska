@@ -1,7 +1,6 @@
 package de.ywegel.svenska.domain.quiz
 
 import de.ywegel.svenska.data.QuizCardRepository
-import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.quiz.SvDeOutcome
 import kotlinx.datetime.TimeZone
@@ -9,7 +8,6 @@ import one.felsen.fsrskt.fsrs6.FsrsRating
 import one.felsen.fsrskt.fsrs6.FsrsScheduler
 import one.felsen.fsrskt.helper.DateTimeHelper.startOfNextDay
 import javax.inject.Inject
-import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -21,22 +19,15 @@ class SubmitReviewUseCase @Inject constructor(
     private val fsrsScheduler: FsrsScheduler,
     private val timeZone: TimeZone,
 ) {
-    suspend operator fun invoke(
-        vocabulary: Vocabulary,
-        facet: QuizFacet,
-        rating: FsrsRating,
-        rawAnswer: String,
-        reviewAt: Instant,
-        reviewDuration: Duration,
-    ) {
-        val card = quizCardRepository.getCard(vocabulary, facet) ?: return
-        val (reviewed, log) = fsrsScheduler.review(card.fsrs, rating, reviewAt, reviewDuration)
+    suspend operator fun invoke(review: Review) {
+        val card = quizCardRepository.getCard(review.vocabulary, review.facet) ?: return
+        val (reviewed, log) = fsrsScheduler.review(card.fsrs, review.rating, review.reviewAt, review.duration)
 
         quizCardRepository.saveReview(
             card = card.copy(fsrs = reviewed),
             log = log,
-            rawAnswer = rawAnswer,
-            svDe = svDeOutcome(facet, rating, reviewAt),
+            rawAnswer = review.rawAnswer,
+            svDe = svDeOutcome(review.facet, review.rating, review.reviewAt),
         )
     }
 

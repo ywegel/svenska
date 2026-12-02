@@ -30,6 +30,8 @@ fun vocabulary(
     id: Int = 1,
     word: String = "lampa",
     translation: String = "lamp",
+    wordPrefix: String = "",
+    wordSuffix: String = "",
     containerId: Int = 1,
     isFavorite: Boolean = false,
     irregularPronunciation: String? = null,
@@ -39,6 +41,8 @@ fun vocabulary(
     created: Long = System.currentTimeMillis(),
 ): Vocabulary = Vocabulary(
     word = word,
+    wordPrefix = wordPrefix,
+    wordSuffix = wordSuffix,
     wordHighlights = listOf(1 to 2),
     translation = translation,
     notes = notes,

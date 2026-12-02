@@ -37,9 +37,9 @@ enum class PrimaryQuizAction(@StringRes val label: Int, val imeAction: ImeAction
 
 /** The small way out next to the primary action, at most one per card. */
 sealed interface SecondaryQuizAction {
-    data object ShowAnswer : SecondaryQuizAction
+    data object RevealAnswer : SecondaryQuizAction
 
-    data object ShowForms : SecondaryQuizAction
+    data object RevealForms : SecondaryQuizAction
 
     data class Override(val override: RatingOverride) : SecondaryQuizAction
 
@@ -98,8 +98,8 @@ fun ResultActionBar(
 @Composable
 private fun SecondaryQuizAction.label(): String = stringResource(
     when (this) {
-        SecondaryQuizAction.ShowAnswer -> R.string.reworkedQuiz_action_show_answer
-        SecondaryQuizAction.ShowForms -> R.string.reworkedQuiz_action_show_forms
+        SecondaryQuizAction.RevealAnswer -> R.string.reworkedQuiz_action_show_answer
+        SecondaryQuizAction.RevealForms -> R.string.reworkedQuiz_action_show_forms
         SecondaryQuizAction.Undo -> R.string.reworkedQuiz_action_undo
         is SecondaryQuizAction.Override -> when (override) {
             RatingOverride.ACTUALLY_CORRECT -> R.string.reworkedQuiz_action_actually_correct

@@ -25,6 +25,8 @@ import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.domain.quiz.RatingOverride
 import de.ywegel.svenska.domain.quiz.compare.EditStep
+import de.ywegel.svenska.domain.quiz.step.TranslationQuestion
+import de.ywegel.svenska.domain.quiz.step.facets
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerField
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerFieldState
 import de.ywegel.svenska.ui.reworkedquiz.answer.RatingNote
@@ -316,7 +318,7 @@ private fun PhraseResultPreview() {
                 wordGroup = WordGroup.Other,
                 containerId = 0,
             ),
-            question = TranslationQuestion.DeSv(withForms = false),
+            question = TranslationQuestion.DeSv(formsQuestion = null),
             answer = "hur mar du",
             result = AnswerFieldState.Answered(
                 rating = FsrsRating.HARD,

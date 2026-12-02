@@ -81,6 +81,20 @@ class DueCardsTest {
         )
     }
 
+    @Test
+    fun `Forms that need review are neither asked on their own nor along with DE_SV`() {
+        // Given
+        val flagged = LAMPA.copy(formsNeedReview = true)
+        val deSv = card(flagged, QuizFacet.DE_SV, due = NOW)
+        val forms = card(flagged, QuizFacet.FORMS, due = NOW)
+
+        // When
+        val items = planDueCards(listOf(deSv, forms), NOW, START_OF_TODAY)
+
+        // Then
+        expectThat(items).containsExactly(QuizItem.DeSv(flagged))
+    }
+
     @ParameterizedTest
     @MethodSource("svDeHoldBacks")
     fun `A due SV_DE card waits while the DE_SV card of its word is due or was answered today`(

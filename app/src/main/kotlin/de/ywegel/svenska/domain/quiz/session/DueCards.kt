@@ -3,6 +3,7 @@ package de.ywegel.svenska.domain.quiz.session
 import de.ywegel.svenska.data.model.quiz.QuizCard
 import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.quiz.formsKey
+import de.ywegel.svenska.domain.quiz.formsQuestion
 import one.felsen.fsrskt.fsrs6.FsrsCard
 import kotlin.time.Instant
 
@@ -17,7 +18,10 @@ fun planDueCards(
     val byFacet = cards.groupBy { it.facet }
     val deSvCards = byFacet[QuizFacet.DE_SV].orEmpty()
     val deSvByWord = deSvCards.associateBy { it.vocabulary.id }
-    val formsByKey = byFacet[QuizFacet.FORMS].orEmpty().associateBy { checkNotNull(it.vocabulary.formsKey) }
+    // Forms that can't be asked, e.g. flagged by an edit, stay due until the word is fixed
+    val formsByKey = byFacet[QuizFacet.FORMS].orEmpty()
+        .filter { it.vocabulary.formsQuestion() != null }
+        .associateBy { checkNotNull(it.vocabulary.formsKey) }
 
     // Duplicates share one forms card, it is asked only with the first of them
     val askedFormsKeys = mutableSetOf<String>()
