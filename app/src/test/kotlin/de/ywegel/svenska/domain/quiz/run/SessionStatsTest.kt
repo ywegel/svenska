@@ -1,6 +1,7 @@
 package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.data.model.Gender
+import de.ywegel.svenska.data.model.vocabulary
 import de.ywegel.svenska.domain.quiz.FormsQuestion
 import de.ywegel.svenska.domain.quiz.RatingOverride
 import de.ywegel.svenska.domain.quiz.compare.AnswerVerdict
@@ -10,7 +11,6 @@ import de.ywegel.svenska.domain.quiz.step.QuizStep
 import de.ywegel.svenska.domain.quiz.step.TranslationCheck
 import de.ywegel.svenska.domain.quiz.step.TranslationQuestion
 import de.ywegel.svenska.domain.quiz.step.TypedForms
-import de.ywegel.svenska.testdata.ReferenceWords
 import org.junit.jupiter.api.Test
 import strikt.api.expectThat
 import strikt.assertions.isEqualTo
@@ -118,7 +118,7 @@ class SessionStatsTest {
 
     companion object {
         private val NOW = Instant.parse("2026-12-02T10:00:00Z")
-        private val BIL = ReferenceWords.byWord("bil").toVocabulary()
+        private val BIL = vocabulary(word = "bil", translation = "Auto")
         private val NOUN = FormsQuestion.Noun(Gender.Ultra, plural = "bilar")
     }
 }
