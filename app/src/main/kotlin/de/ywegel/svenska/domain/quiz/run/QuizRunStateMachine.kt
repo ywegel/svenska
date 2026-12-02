@@ -1,4 +1,4 @@
-package de.ywegel.svenska.ui.reworkedquiz.run
+package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import de.ywegel.svenska.domain.quiz.session.QuizSession

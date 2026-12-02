@@ -1,13 +1,13 @@
-package de.ywegel.svenska.ui.reworkedquiz.run
+package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import kotlin.time.Instant
 
-/** One screen of a card. Each case is one screen, so the QuizRunScreen picks it with one `when`. */
+/** One step of a card, e.g. its question or its result. The UI draws one screen per step. */
 sealed interface QuizStep {
     data object Dummy : QuizStep
 }
 
+/** The step a [QuizItem] starts with. */
 @Suppress("UnusedParameter")
-/** The screen a [QuizItem] starts with. */
 internal fun QuizItem.firstStep(shownAt: Instant): QuizStep = QuizStep.Dummy

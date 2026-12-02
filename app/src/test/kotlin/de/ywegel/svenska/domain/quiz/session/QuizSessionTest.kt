@@ -159,9 +159,10 @@ class QuizSessionTest {
     }
 
     private fun QuizSession.remaining(): List<QuizItem> = buildList {
-        while (current != null) {
-            add(checkNotNull(current))
-            answer()
+        var session = this@remaining
+        while (true) {
+            add(session.current ?: break)
+            session = session.answer()
         }
     }
 
