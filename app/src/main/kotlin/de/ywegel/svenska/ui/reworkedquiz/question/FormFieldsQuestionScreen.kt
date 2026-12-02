@@ -26,6 +26,7 @@ import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.data.model.quiz.QuizFacet
+import de.ywegel.svenska.domain.words.withAffixes
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerField
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerFieldState
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnsweredTranslationRow
@@ -182,10 +183,6 @@ private fun formsHint(vocabulary: Vocabulary): AnnotatedString? {
         is WordGroup.Noun, WordGroup.Other -> null
     }
 }
-
-private fun Vocabulary.withAffixes(form: String) = listOf(wordPrefix, form, wordSuffix)
-    .filter { it.isNotBlank() }
-    .joinToString(" ")
 
 @Composable
 private fun FormFields(
