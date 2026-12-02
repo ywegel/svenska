@@ -2,7 +2,6 @@ package de.ywegel.svenska.domain.quiz.step
 
 import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
-import de.ywegel.svenska.data.model.quiz.QuizTranslationDirection
 import de.ywegel.svenska.domain.quiz.FormsQuestion
 import de.ywegel.svenska.domain.quiz.RatingOverride
 import de.ywegel.svenska.domain.quiz.compare.AnswerVerdict
@@ -37,11 +36,7 @@ sealed interface QuizStep {
     ) : QuizStep
 
     /** The result of a translation card without forms. With forms, the next step is [FormsAsked]. */
-    data class TranslationAnswered(
-        override val vocabulary: Vocabulary,
-        val question: TranslationQuestion,
-        val check: TranslationCheck,
-    ) : QuizStep
+    data class TranslationAnswered(override val vocabulary: Vocabulary, val check: TranslationCheck) : QuizStep
 
     /**
      * Type the forms.
@@ -66,14 +61,14 @@ sealed interface QuizStep {
 
 /** A checked translation with all a review of its facet needs. "Show answer" is an empty [typed] that is wrong. */
 data class TranslationCheck(
-    val direction: QuizTranslationDirection,
+    val question: TranslationQuestion,
     val typed: String,
     val verdict: AnswerVerdict,
     val override: RatingOverride?,
     val shownAt: Instant,
     val checkedAt: Instant,
 ) {
-    val rating: FsrsRating get() = override?.rating ?: verdict.toRating(direction)
+    val rating: FsrsRating get() = override?.rating ?: verdict.toRating(question.direction)
     val duration: Duration get() = reviewDuration(shownAt, checkedAt)
 }
 
