@@ -1,13 +1,16 @@
 package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.data.model.vocabulary
+import de.ywegel.svenska.domain.quiz.compare.AnswerChecker
 import de.ywegel.svenska.domain.quiz.compare.AnswerVerdict
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import de.ywegel.svenska.domain.quiz.session.QuizSession
 import de.ywegel.svenska.domain.quiz.step.QuizStep
+import de.ywegel.svenska.domain.quiz.step.QuizStepEvent
 import de.ywegel.svenska.domain.quiz.step.TranslationCheck
 import de.ywegel.svenska.domain.quiz.step.TranslationQuestion
 import de.ywegel.svenska.domain.quiz.step.firstStep
+import de.ywegel.svenska.domain.quiz.step.on
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -18,13 +21,15 @@ import strikt.assertions.isNull
 import kotlin.time.Instant
 
 class QuizRunStateMachineTest {
+    private val checker = AnswerChecker(translationsByWord = emptyMap())
+
     @Test
     fun `A loaded session starts with its first item`() {
         // Given
         val session = QuizSession(items(1..2))
 
         // When
-        val state = QuizRunState.Loading.on(QuizRunEvent.Loaded(session, NOW))
+        val state = QuizRunState.Loading.on(QuizRunEvent.Loaded(session, NOW), checker)
 
         // Then
         expectThat(state).isEqualTo(running(session))
@@ -33,10 +38,24 @@ class QuizRunStateMachineTest {
     @Test
     fun `A loaded session without items is done right away`() {
         // When
-        val state = QuizRunState.Loading.on(QuizRunEvent.Loaded(QuizSession(emptyList()), NOW))
+        val state = QuizRunState.Loading.on(QuizRunEvent.Loaded(QuizSession(emptyList()), NOW), checker)
 
         // Then
         expectThat(state).isEqualTo(QuizRunState.Summary(SessionStats()))
+    }
+
+    @Test
+    fun `A step event moves the current card on, the session stays`() {
+        // Given
+        val session = QuizSession(items(1..2))
+        val running = running(session)
+
+        // When
+        val state = running.on(QuizRunEvent.Step(QuizStepEvent.ShowAnswer(NOW)), checker)
+
+        // Then: how the step changes is tested in QuizStepStateMachineTest
+        val step = checkNotNull(running.step.on(QuizStepEvent.ShowAnswer(NOW), checker))
+        expectThat(state).isEqualTo(running.copy(step = step))
     }
 
     @Test
@@ -45,7 +64,7 @@ class QuizRunStateMachineTest {
         val session = QuizSession(items(1..2))
 
         // When
-        val state = wrong(session).on(QuizRunEvent.CardDone(NOW))
+        val state = wrong(session).on(QuizRunEvent.CardDone(NOW), checker)
 
         // Then
         expectThat(state).isEqualTo(running(session.answer(repeat = item(1))))
@@ -54,7 +73,7 @@ class QuizRunStateMachineTest {
     @Test
     fun `The last done card ends the session with its stats`() {
         // When
-        val state = done(QuizSession(items(1..1)), STATS).on(QuizRunEvent.CardDone(NOW))
+        val state = done(QuizSession(items(1..1)), STATS).on(QuizRunEvent.CardDone(NOW), checker)
 
         // Then
         expectThat(state).isEqualTo(QuizRunState.Summary(STATS))
@@ -66,7 +85,7 @@ class QuizRunStateMachineTest {
         val session = QuizSession(items(1..30)).answer(times = 24)
 
         // When
-        val state = done(session, STATS).on(QuizRunEvent.CardDone(NOW))
+        val state = done(session, STATS).on(QuizRunEvent.CardDone(NOW), checker)
 
         // Then
         expectThat(state).isEqualTo(QuizRunState.Break(session.answer(), STATS))
@@ -78,7 +97,7 @@ class QuizRunStateMachineTest {
         val session = QuizSession(items(1..30)).answer(times = 25)
 
         // When
-        val state = QuizRunState.Break(session, STATS).on(QuizRunEvent.Continue(NOW))
+        val state = QuizRunState.Break(session, STATS).on(QuizRunEvent.Continue(NOW), checker)
 
         // Then
         expectThat(state).isEqualTo(running(session.continueRound(), STATS))
@@ -90,7 +109,7 @@ class QuizRunStateMachineTest {
         val session = QuizSession(items(1..30)).answer(times = 25)
 
         // When
-        val state = QuizRunState.Break(session, STATS).on(QuizRunEvent.Finish)
+        val state = QuizRunState.Break(session, STATS).on(QuizRunEvent.Finish, checker)
 
         // Then
         expectThat(state).isEqualTo(QuizRunState.Summary(STATS))
@@ -100,7 +119,7 @@ class QuizRunStateMachineTest {
     @MethodSource("ignoredEvents")
     fun `A state ignores events it doesn't take`(state: QuizRunState, event: QuizRunEvent) {
         // When
-        val next = state.on(event)
+        val next = state.on(event, checker)
 
         // Then
         expectThat(next).isNull()
@@ -150,6 +169,15 @@ class QuizRunStateMachineTest {
             Arguments.of(
                 QuizRunState.Break(QuizSession(items(1..1)), STATS),
                 QuizRunEvent.CardDone(NOW),
+            ),
+            // The step itself doesn't take it
+            Arguments.of(
+                QuizRunState.Running(QuizSession(items(1..1)), item(1).firstStep(NOW), STATS),
+                QuizRunEvent.Step(QuizStepEvent.UndoOverride),
+            ),
+            Arguments.of(
+                QuizRunState.Break(QuizSession(items(1..1)), STATS),
+                QuizRunEvent.Step(QuizStepEvent.ShowAnswer(NOW)),
             ),
             Arguments.of(QuizRunState.Summary(STATS), QuizRunEvent.Continue(NOW)),
             Arguments.of(QuizRunState.Summary(STATS), QuizRunEvent.Finish),

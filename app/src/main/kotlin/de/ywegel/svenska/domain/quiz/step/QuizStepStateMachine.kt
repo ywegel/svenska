@@ -70,6 +70,7 @@ private fun QuizStep.FormsAsked.emptyForms() = TypedForms(gender = null, forms =
 internal fun QuizItem.firstStep(shownAt: Instant): QuizStep = when (this) {
     is QuizItem.WordIntro -> QuizStep.WordIntro(vocabulary)
     is QuizItem.FormsIntro -> QuizStep.FormsIntro(vocabulary)
+    // TODO: Load the streak that unlocks the forms, null hides it for now
     is QuizItem.SvDe -> QuizStep.TranslationAsked(vocabulary, TranslationQuestion.SvDe(rightInARow = null), shownAt)
     // Forms that can't be asked any more, e.g. after an edit flagged them, stay due instead of failing the card
     is QuizItem.DeSv -> QuizStep.TranslationAsked(
