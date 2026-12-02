@@ -89,8 +89,9 @@ class SubmitReviewUseCaseTest {
         rating: FsrsRating,
         rawAnswer: String = "lamp",
         reviewAt: Instant = REVIEW_AT,
-    ) = SubmitReviewUseCase(repository, scheduler, TIME_ZONE)
-        .invoke(VOCABULARY, facet, rating, rawAnswer, reviewAt, reviewDuration = 5.seconds)
+    ) = SubmitReviewUseCase(repository, scheduler, TIME_ZONE).invoke(
+        Review(VOCABULARY, facet, rating, rawAnswer, reviewAt, duration = 5.seconds),
+    )
 
     companion object {
         private val VOCABULARY = vocabulary(id = 1).copy(form1 = "lampan", form2 = "lampor", form3 = "lamporna")
