@@ -31,6 +31,8 @@ import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.domain.quiz.FORMS_UNLOCK_STREAK
+import de.ywegel.svenska.domain.quiz.step.TranslationQuestion
+import de.ywegel.svenska.domain.quiz.step.facets
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerField
 import de.ywegel.svenska.ui.reworkedquiz.answer.AnswerFieldState
 import de.ywegel.svenska.ui.reworkedquiz.header.FacetChip
@@ -287,7 +289,7 @@ private fun DeSvSecondTryQuestionPreview() {
                 wordGroup = WordGroup.Adjective,
                 containerId = 0,
             ),
-            question = TranslationQuestion.DeSv(withForms = false, rejectedSynonym = "god"),
+            question = TranslationQuestion.DeSv(formsQuestion = null, rejectedSynonym = "god"),
             answer = "",
             onAnswerChange = {},
             onCheck = {},
@@ -306,7 +308,7 @@ private fun DeSvFormsNeedReviewQuestionPreview() {
         TranslationQuestionScreen(
             focusRequester = remember { FocusRequester() },
             vocabulary = previewNoun.copy(word = "klass", translation = "die Klasse", formsNeedReview = true),
-            question = TranslationQuestion.DeSv(withForms = false),
+            question = TranslationQuestion.DeSv(formsQuestion = null),
             answer = "kla",
             onAnswerChange = {},
             onCheck = {},
