@@ -1,8 +1,12 @@
 package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.data.model.vocabulary
+import de.ywegel.svenska.domain.quiz.compare.AnswerVerdict
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import de.ywegel.svenska.domain.quiz.session.QuizSession
+import de.ywegel.svenska.domain.quiz.step.QuizStep
+import de.ywegel.svenska.domain.quiz.step.TranslationCheck
+import de.ywegel.svenska.domain.quiz.step.TranslationQuestion
 import de.ywegel.svenska.domain.quiz.step.firstStep
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -36,12 +40,12 @@ class QuizRunStateMachineTest {
     }
 
     @Test
-    fun `A done card moves on to the next item, its repeat queued`() {
+    fun `A wrong card moves on to the next item, its repeat queued`() {
         // Given
         val session = QuizSession(items(1..2))
 
         // When
-        val state = running(session).on(QuizRunEvent.CardDone(repeat = item(1), NOW))
+        val state = wrong(session).on(QuizRunEvent.CardDone(NOW))
 
         // Then
         expectThat(state).isEqualTo(running(session.answer(repeat = item(1))))
@@ -50,7 +54,7 @@ class QuizRunStateMachineTest {
     @Test
     fun `The last done card ends the session with its stats`() {
         // When
-        val state = running(QuizSession(items(1..1)), STATS).on(QuizRunEvent.CardDone(repeat = null, NOW))
+        val state = done(QuizSession(items(1..1)), STATS).on(QuizRunEvent.CardDone(NOW))
 
         // Then
         expectThat(state).isEqualTo(QuizRunState.Summary(STATS))
@@ -62,7 +66,7 @@ class QuizRunStateMachineTest {
         val session = QuizSession(items(1..30)).answer(times = 24)
 
         // When
-        val state = running(session, STATS).on(QuizRunEvent.CardDone(repeat = null, NOW))
+        val state = done(session, STATS).on(QuizRunEvent.CardDone(NOW))
 
         // Then
         expectThat(state).isEqualTo(QuizRunState.Break(session.answer(), STATS))
@@ -106,6 +110,23 @@ class QuizRunStateMachineTest {
     private fun running(session: QuizSession, stats: SessionStats = SessionStats()) =
         QuizRunState.Running(session, checkNotNull(session.current).firstStep(NOW), stats)
 
+    // A finished step that repeats nothing
+    private fun done(session: QuizSession, stats: SessionStats = SessionStats()) =
+        QuizRunState.Running(session, QuizStep.WordIntro(checkNotNull(session.current).vocabulary), stats)
+
+    private fun wrong(session: QuizSession): QuizRunState.Running {
+        val check = TranslationCheck(
+            question = TranslationQuestion.SvDe(rightInARow = null),
+            typed = "",
+            verdict = AnswerVerdict.Wrong,
+            override = null,
+            shownAt = NOW,
+            checkedAt = NOW,
+        )
+        val step = QuizStep.TranslationAnswered(checkNotNull(session.current).vocabulary, check)
+        return QuizRunState.Running(session, step, SessionStats())
+    }
+
     private fun QuizSession.answer(times: Int): QuizSession = (1..times).fold(this) { session, _ -> session.answer() }
 
     companion object {
@@ -121,10 +142,14 @@ class QuizRunStateMachineTest {
 
         @JvmStatic
         fun ignoredEvents() = listOf(
-            Arguments.of(QuizRunState.Loading, QuizRunEvent.CardDone(repeat = null, NOW)),
+            Arguments.of(QuizRunState.Loading, QuizRunEvent.CardDone(NOW)),
+            Arguments.of(
+                QuizRunState.Running(QuizSession(items(1..1)), item(1).firstStep(NOW), STATS),
+                QuizRunEvent.CardDone(NOW),
+            ),
             Arguments.of(
                 QuizRunState.Break(QuizSession(items(1..1)), STATS),
-                QuizRunEvent.CardDone(repeat = null, NOW),
+                QuizRunEvent.CardDone(NOW),
             ),
             Arguments.of(QuizRunState.Summary(STATS), QuizRunEvent.Continue(NOW)),
             Arguments.of(QuizRunState.Summary(STATS), QuizRunEvent.Finish),
