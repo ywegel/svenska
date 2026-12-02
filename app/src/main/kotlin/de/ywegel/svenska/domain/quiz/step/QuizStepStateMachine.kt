@@ -1,12 +1,70 @@
 package de.ywegel.svenska.domain.quiz.step
 
+import de.ywegel.svenska.domain.quiz.RatingOverride
+import de.ywegel.svenska.domain.quiz.compare.AnswerChecker
+import de.ywegel.svenska.domain.quiz.compare.check
 import de.ywegel.svenska.domain.quiz.formsQuestion
 import de.ywegel.svenska.domain.quiz.session.QuizItem
+import de.ywegel.svenska.domain.words.withAffixes
 import kotlin.time.Instant
 
-fun QuizStep.on(event: QuizStepEvent): QuizStep? = when (event) {
-
+fun QuizStep.on(event: QuizStepEvent, checker: AnswerChecker): QuizStep? = when (event) {
+    is QuizStepEvent.CheckTranslation ->
+        (this as? QuizStep.TranslationAsked)?.checkTranslation(event.typed, event.now, checker)
+    is QuizStepEvent.CheckForms -> (this as? QuizStep.FormsAsked)?.checkForms(event.typed, event.now)
+    is QuizStepEvent.ShowAnswer -> (this as? QuizStep.TranslationAsked)?.checkTranslation("", event.now, checker)
+    is QuizStepEvent.ShowForms -> (this as? QuizStep.FormsAsked)?.let { it.checkForms(it.emptyForms(), event.now) }
+    is QuizStepEvent.Override -> overridden(event.override)
+    QuizStepEvent.UndoOverride -> overridden(null)
 }
+
+private fun QuizStep.TranslationAsked.checkTranslation(typed: String, now: Instant, checker: AnswerChecker): QuizStep {
+    val expected = when (question) {
+        is TranslationQuestion.SvDe -> vocabulary.translation
+        is TranslationQuestion.DeSv -> vocabulary.withAffixes()
+    }
+    if (question is TranslationQuestion.DeSv &&
+        question.rejectedSynonym == null &&
+        checker.isOtherWordWithSameTranslation(typed, expected, vocabulary.translation)
+    ) {
+        return copy(question = question.copy(rejectedSynonym = typed))
+    }
+
+    val check = TranslationCheck(
+        question = question,
+        typed = typed,
+        verdict = checker.check(typed, expected),
+        override = null,
+        shownAt = shownAt,
+        checkedAt = now,
+    )
+    val formsQuestion = (question as? TranslationQuestion.DeSv)?.formsQuestion
+    return if (formsQuestion != null) {
+        QuizStep.FormsAsked(vocabulary, formsQuestion, translation = check, shownAt = now)
+    } else {
+        QuizStep.TranslationAnswered(vocabulary, check)
+    }
+}
+
+private fun QuizStep.FormsAsked.checkForms(typed: TypedForms, now: Instant): QuizStep {
+    val check = FormsCheck(
+        typed = typed,
+        verdict = question.check(typed.gender, typed.forms),
+        override = null,
+        shownAt = shownAt,
+        checkedAt = now,
+    )
+    return QuizStep.FormsAnswered(vocabulary, translation, check)
+}
+
+private fun QuizStep.overridden(next: RatingOverride?): QuizStep? = when (this) {
+    is QuizStep.TranslationAnswered -> check.withOverride(next)?.let { copy(check = it) }
+    is QuizStep.FormsAsked -> translation?.withOverride(next)?.let { copy(translation = it) }
+    is QuizStep.FormsAnswered -> check.withOverride(next)?.let { copy(check = it) }
+    is QuizStep.WordIntro, is QuizStep.FormsIntro, is QuizStep.TranslationAsked -> null
+}
+
+private fun QuizStep.FormsAsked.emptyForms() = TypedForms(gender = null, forms = question.forms.map { "" })
 
 /** The step a [de.ywegel.svenska.domain.quiz.session.QuizItem] starts with. */
 internal fun QuizItem.firstStep(shownAt: Instant): QuizStep = when (this) {

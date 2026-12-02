@@ -4,10 +4,10 @@ import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.domain.quiz.FormsQuestion
 import de.ywegel.svenska.domain.quiz.RatingOverride
+import de.ywegel.svenska.domain.quiz.availableOverride
 import de.ywegel.svenska.domain.quiz.compare.AnswerVerdict
 import de.ywegel.svenska.domain.quiz.compare.FormsVerdict
 import de.ywegel.svenska.domain.quiz.toRating
-import one.felsen.fsrskt.fsrs6.FsrsRating
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -68,8 +68,14 @@ data class TranslationCheck(
     val shownAt: Instant,
     val checkedAt: Instant,
 ) {
-    val rating: FsrsRating get() = override?.rating ?: verdict.toRating(question.direction)
+    private val autoRating get() = verdict.toRating(question.direction)
+    val rating get() = override?.rating ?: autoRating
+    val availableOverride get() = autoRating.availableOverride(override)
     val duration: Duration get() = reviewDuration(shownAt, checkedAt)
+
+    /** `null` if this check doesn't take [next]. `null` as [next] undoes the override. */
+    fun withOverride(next: RatingOverride?): TranslationCheck? =
+        takeIf { if (next == null) override != null else next == availableOverride }?.copy(override = next)
 }
 
 /**
@@ -88,8 +94,14 @@ data class FormsCheck(
     val shownAt: Instant,
     val checkedAt: Instant,
 ) {
-    val rating: FsrsRating get() = override?.rating ?: verdict.toRating()
+    private val autoRating get() = verdict.toRating()
+    val rating get() = override?.rating ?: autoRating
+    val availableOverride get() = autoRating.availableOverride(override)
     val duration: Duration get() = reviewDuration(shownAt, checkedAt)
+
+    /** `null` if this check doesn't take [next]. `null` as [next] undoes the override. */
+    fun withOverride(next: RatingOverride?): FormsCheck? =
+        takeIf { if (next == null) override != null else next == availableOverride }?.copy(override = next)
 }
 
 // A pause in the middle of a question, e.g. with the phone put away, would otherwise count as thinking time
