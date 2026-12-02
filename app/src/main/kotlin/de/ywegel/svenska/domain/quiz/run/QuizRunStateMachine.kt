@@ -2,6 +2,7 @@ package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import de.ywegel.svenska.domain.quiz.session.QuizSession
+import de.ywegel.svenska.domain.quiz.step.firstStep
 import kotlin.time.Instant
 
 /** The next state, `null` if this state doesn't take the [event], e.g. a second tap after the state moved on. */

@@ -1,4 +1,4 @@
-package de.ywegel.svenska.domain.quiz.run
+package de.ywegel.svenska.domain.quiz.step
 
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import kotlin.time.Instant

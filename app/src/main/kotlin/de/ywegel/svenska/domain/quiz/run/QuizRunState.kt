@@ -1,6 +1,7 @@
 package de.ywegel.svenska.domain.quiz.run
 
 import de.ywegel.svenska.domain.quiz.session.QuizSession
+import de.ywegel.svenska.domain.quiz.step.QuizStep
 
 /** Where a quiz run is: loading, asking cards, taking a break or done. The UI draws one screen per state. */
 sealed interface QuizRunState {

@@ -3,6 +3,7 @@ package de.ywegel.svenska.domain.quiz.run
 import de.ywegel.svenska.data.model.vocabulary
 import de.ywegel.svenska.domain.quiz.session.QuizItem
 import de.ywegel.svenska.domain.quiz.session.QuizSession
+import de.ywegel.svenska.domain.quiz.step.firstStep
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
