@@ -56,6 +56,7 @@ import kotlin.time.Duration.Companion.days
  * `null` if only the forms were asked.
  * @param answer All typed forms in one line, e.g. "en · nycklar".
  * @param result The rating the forms get on [onNext], an override already applied.
+ * @param availableOverride The override the forms offer, `null` if there is none or they are already overridden.
  * @param rule The rule of the word's group, `null` if no rule fits it.
  * @param nextReviews When the word comes again, only shown when there is room for it.
  */
@@ -67,6 +68,7 @@ fun FormsResultScreen(
     answer: String,
     result: AnswerFieldState.Answered,
     isOverridden: Boolean,
+    availableOverride: RatingOverride?,
     rule: GroupRule?,
     onRuleClick: () -> Unit,
     nextReviews: NextReviews?,
@@ -88,7 +90,7 @@ fun FormsResultScreen(
                 WordGroupChip(vocabulary.wordGroup, revealSubgroup = true)
             }
         },
-        actionBar = { ResultActionBar(result.rating, isOverridden, onNext, onOverride, onUndoOverride) },
+        actionBar = { ResultActionBar(availableOverride, isOverridden, onNext, onOverride, onUndoOverride) },
         modifier = modifier,
         snackbarHost = snackbarHost,
     ) {
@@ -338,6 +340,7 @@ private fun FormsResultAfterWrongTranslationPreview() {
             answer = "en · nycklar",
             result = AnswerFieldState.Answered(FsrsRating.GOOD, note = null, marks = null),
             isOverridden = false,
+            availableOverride = RatingOverride.EASY,
             rule = previewRule,
             onRuleClick = {},
             nextReviews = NextReviews(formsIn = 4.days, translationIn = 1.days),
@@ -371,6 +374,7 @@ private fun VerbFormsResultPreview() {
             answer = "skrev · skrivit",
             result = AnswerFieldState.Answered(FsrsRating.GOOD, note = null, marks = null),
             isOverridden = false,
+            availableOverride = RatingOverride.EASY,
             rule = GroupRule(
                 groupEnding = "4",
                 rule = "Strong verb: the vowel changes, *i* → *e*",

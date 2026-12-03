@@ -99,10 +99,24 @@ data class FormsCheck(
     val availableOverride get() = autoRating.availableOverride(override)
     val duration: Duration get() = reviewDuration(shownAt, checkedAt)
 
+    /** The typed parts in the order they were asked, an asked gender as its article. A part left blank is empty. */
+    val answeredParts: List<String>
+        get() {
+            // An asked gender keeps its part when none was picked, so the forms stay at their place
+            val gender = if (verdict.genderCorrect != null) listOf(typed.gender?.article.orEmpty()) else emptyList()
+            return gender + typed.forms
+        }
+
     /** `null` if this check doesn't take [next]. `null` as [next] undoes the override. */
     fun withOverride(next: RatingOverride?): FormsCheck? =
         takeIf { if (next == null) override != null else next == availableOverride }?.copy(override = next)
 }
+
+private val Gender.article: String
+    get() = when (this) {
+        Gender.Ultra -> "en"
+        Gender.Neutra -> "ett"
+    }
 
 // A pause in the middle of a question, e.g. with the phone put away, would otherwise count as thinking time
 private val MAX_REVIEW_DURATION = 60.seconds
