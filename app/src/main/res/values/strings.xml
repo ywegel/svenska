@@ -578,6 +578,7 @@
         <item quantity="one">Everything you answered is saved. The %1$d card left stays due and waits for you.</item>
         <item quantity="other">Everything you answered is saved. The %1$d cards left stay due and wait for you.</item>
     </plurals>
+    <string name="reworkedQuiz_leave_description_all_answered">Everything you answered is saved.</string>
     <string name="reworkedQuiz_leave_keep_going">Keep going</string>
     <string name="reworkedQuiz_leave_confirm">Leave</string>
 

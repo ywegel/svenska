@@ -12,14 +12,22 @@ import de.ywegel.svenska.ui.theme.SvenskaTheme
 
 /**
  * Asked before the close button of the [QuizTopBar] or back ends the session. Dismissing it keeps the session going.
+ *
+ * @param stillDueCount The cards that stay due after leaving, 0 if the result of the last one is shown.
  */
 @Composable
-fun LeaveQuizDialog(remainingCount: Int, onKeepGoing: () -> Unit, onLeave: () -> Unit) {
+fun LeaveQuizDialog(stillDueCount: Int, onKeepGoing: () -> Unit, onLeave: () -> Unit) {
     AlertDialog(
         onDismissRequest = onKeepGoing,
         title = { Text(stringResource(R.string.reworkedQuiz_leave_title)) },
         text = {
-            Text(pluralStringResource(R.plurals.reworkedQuiz_leave_description, remainingCount, remainingCount))
+            Text(
+                if (stillDueCount == 0) {
+                    stringResource(R.string.reworkedQuiz_leave_description_all_answered)
+                } else {
+                    pluralStringResource(R.plurals.reworkedQuiz_leave_description, stillDueCount, stillDueCount)
+                },
+            )
         },
         confirmButton = {
             TextButton(onClick = onLeave) { Text(stringResource(R.string.reworkedQuiz_leave_confirm)) }
@@ -34,6 +42,6 @@ fun LeaveQuizDialog(remainingCount: Int, onKeepGoing: () -> Unit, onLeave: () ->
 @Composable
 private fun LeaveQuizDialogPreview() {
     SvenskaTheme {
-        LeaveQuizDialog(remainingCount = 26, onKeepGoing = {}, onLeave = {})
+        LeaveQuizDialog(stillDueCount = 26, onKeepGoing = {}, onLeave = {})
     }
 }
