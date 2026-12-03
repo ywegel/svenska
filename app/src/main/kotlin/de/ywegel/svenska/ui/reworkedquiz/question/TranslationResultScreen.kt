@@ -56,6 +56,7 @@ import one.felsen.fsrskt.fsrs6.FsrsRating
  *
  * @param result The rating the card gets on [onNext], an override already applied.
  * @param isOverridden The user changed the rating, so the way back is offered instead of another override.
+ * @param availableOverride The override the check offers, `null` if there is none or it is already overridden.
  * @param snackbarHost Shows e.g. "Counted as right" after an override, right above the next step.
  */
 @Suppress("detekt:LongParameterList")
@@ -66,6 +67,7 @@ fun TranslationResultScreen(
     answer: String,
     result: AnswerFieldState.Answered,
     isOverridden: Boolean,
+    availableOverride: RatingOverride?,
     onNext: () -> Unit,
     onOverride: (RatingOverride) -> Unit,
     onUndoOverride: () -> Unit,
@@ -85,7 +87,7 @@ fun TranslationResultScreen(
             }
         },
         actionBar = {
-            ResultActionBar(result.rating, isOverridden, onNext, onOverride, onUndoOverride)
+            ResultActionBar(availableOverride, isOverridden, onNext, onOverride, onUndoOverride)
         },
         modifier = modifier,
         snackbarHost = snackbarHost,
@@ -269,6 +271,7 @@ private fun TypoResultPreview() {
             answer = "die Wnad",
             result = typoResult,
             isOverridden = false,
+            availableOverride = RatingOverride.EASY,
             onNext = {},
             onOverride = {},
             onUndoOverride = {},
@@ -296,6 +299,7 @@ private fun OverriddenResultPreview() {
             answer = "Schulklasse",
             result = AnswerFieldState.Answered(FsrsRating.GOOD, RatingNote.OVERRIDDEN, marks = null),
             isOverridden = true,
+            availableOverride = null,
             onNext = {},
             onOverride = {},
             onUndoOverride = {},
@@ -330,6 +334,7 @@ private fun PhraseResultPreview() {
                 ),
             ),
             isOverridden = false,
+            availableOverride = RatingOverride.ACTUALLY_CORRECT,
             onNext = {},
             onOverride = {},
             onUndoOverride = {},

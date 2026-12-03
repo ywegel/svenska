@@ -1,6 +1,5 @@
 package de.ywegel.svenska.domain.quiz.step
 
-import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.quiz.toQuizFacet
@@ -53,20 +52,7 @@ private fun FormsCheck.review(vocabulary: Vocabulary) = Review(
     vocabulary = vocabulary,
     facet = QuizFacet.FORMS,
     rating = rating,
-    rawAnswer = rawAnswer(),
+    rawAnswer = answeredParts.joinToString("|"),
     reviewAt = checkedAt,
     duration = duration,
 )
-
-/** The forms as the review log stores them: all answered parts in the order they were asked, separated by `|`. */
-private fun FormsCheck.rawAnswer(): String {
-    // An asked gender keeps its part when none was picked, so the forms stay at their place
-    val gender = if (verdict.genderCorrect != null) listOf(typed.gender?.article.orEmpty()) else emptyList()
-    return (gender + typed.forms).joinToString("|")
-}
-
-private val Gender.article: String
-    get() = when (this) {
-        Gender.Ultra -> "en"
-        Gender.Neutra -> "ett"
-    }

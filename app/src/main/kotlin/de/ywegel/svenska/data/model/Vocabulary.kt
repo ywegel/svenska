@@ -55,12 +55,15 @@ data class Vocabulary(
         get() = form1 != null || form2 != null || form3 != null
 }
 
-enum class Gender {
-    Ultra, // en
-    Neutra, // ett
+enum class Gender(val article: String) {
+    Ultra("en"),
+    Neutra("ett"),
     ;
 
     companion object {
         val defaultIfEmpty = Ultra
+
+        /** `null` if [article] is no article of a gender. Case-sensitive, e.g. "En" is `null`. */
+        fun fromArticle(article: String?): Gender? = entries.firstOrNull { it.article == article }
     }
 }
