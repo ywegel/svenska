@@ -24,11 +24,7 @@ data class WordInput(
     val hasHighlightError: Boolean,
 ) {
     val articleGender: Gender?
-        get() = when (article) {
-            "en" -> Gender.Ultra
-            "ett" -> Gender.Neutra
-            else -> null
-        }
+        get() = Gender.fromArticle(article)
 
     companion object {
         private val wordRegex = Regex("""\S+""")
@@ -85,7 +81,7 @@ data class WordInput(
         }
 
         private fun String.isArticleOf(group: ViewWordGroup?): Boolean = when (group) {
-            ViewWordGroup.Noun -> this == "en" || this == "ett"
+            ViewWordGroup.Noun -> Gender.fromArticle(this) != null
             ViewWordGroup.Verb -> this == "att"
             else -> false
         }

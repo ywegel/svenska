@@ -112,12 +112,6 @@ data class FormsCheck(
         takeIf { if (next == null) override != null else next == availableOverride }?.copy(override = next)
 }
 
-private val Gender.article: String
-    get() = when (this) {
-        Gender.Ultra -> "en"
-        Gender.Neutra -> "ett"
-    }
-
 // A pause in the middle of a question, e.g. with the phone put away, would otherwise count as thinking time
 private val MAX_REVIEW_DURATION = 60.seconds
 
