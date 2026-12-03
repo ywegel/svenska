@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
@@ -85,6 +86,7 @@ fun QuizRunScreen(navigator: DestinationsNavigator, viewModel: QuizRunViewModel 
             stillOpenMinutes = MINUTES_PLACEHOLDER,
             onContinue = viewModel::onContinue,
             onFinish = viewModel::onFinish,
+            modifier = Modifier.testTag(QuizTestTags.BREAK),
         ) {
             // Nothing is open between rounds, so closing needs no question
             QuizTopBar(
@@ -110,6 +112,7 @@ private fun Summary(stats: SessionStats, onDone: () -> Unit) {
         dueTomorrowCount = DUE_TOMORROW_PLACEHOLDER,
         newPerDay = NEW_PER_DAY_PLACEHOLDER,
         onDone = onDone,
+        modifier = Modifier.testTag(QuizTestTags.SUMMARY),
     ) {
         // Nothing is left, the progress bar is full
         QuizTopBar(answeredCount = 0, remainingCount = 0, onClose = null, onEditWord = null)

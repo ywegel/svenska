@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.domain.quiz.FormsQuestion
@@ -65,7 +66,7 @@ fun QuizStepContent(
             numberToday = NEW_CARD_NUMBER_PLACEHOLDER,
             dailyLimit = DAILY_LIMIT_PLACEHOLDER,
             onGotIt = onNext,
-            modifier = modifier,
+            modifier = modifier.testTag(QuizTestTags.WORD_INTRO),
             topBar = topBar,
         )
 
@@ -76,7 +77,7 @@ fun QuizStepContent(
             onGotIt = onNext,
             // TODO: Show the rule of the word's group
             ruleHint = null,
-            modifier = modifier,
+            modifier = modifier.testTag(QuizTestTags.FORMS_INTRO),
             topBar = topBar,
         )
 
@@ -93,7 +94,7 @@ fun QuizStepContent(
                 // TODO: Open the word for editing, once the session can skip an edited word
                 onFormsNeedReviewClick = {},
                 focusRequester = focusRequester,
-                modifier = modifier,
+                modifier = modifier.testTag(QuizTestTags.TRANSLATION_QUESTION),
                 topBar = topBar,
             )
         }
@@ -109,7 +110,7 @@ fun QuizStepContent(
             onOverride = onOverride,
             onUndoOverride = onUndoOverride,
             focusRequester = focusRequester,
-            modifier = modifier,
+            modifier = modifier.testTag(QuizTestTags.TRANSLATION_RESULT),
             topBar = topBar,
         )
 
@@ -141,7 +142,7 @@ fun QuizStepContent(
                         onCheck = { onCheckForms(TypedForms(gender, listOf(plural))) },
                         onRevealForms = onRevealForms,
                         focusRequester = focusRequester,
-                        modifier = modifier,
+                        modifier = modifier.testTag(QuizTestTags.NOUN_FORMS_QUESTION),
                         topBar = topBar,
                     )
                 }
@@ -158,7 +159,7 @@ fun QuizStepContent(
                         onCheck = { onCheckForms(TypedForms(gender = null, answers)) },
                         onRevealForms = onRevealForms,
                         focusRequester = focusRequester,
-                        modifier = modifier,
+                        modifier = modifier.testTag(QuizTestTags.FORM_FIELDS_QUESTION),
                         topBar = topBar,
                     )
                 }
@@ -182,7 +183,7 @@ fun QuizStepContent(
             onOverride = onOverride,
             onUndoOverride = onUndoOverride,
             focusRequester = focusRequester,
-            modifier = modifier,
+            modifier = modifier.testTag(QuizTestTags.FORMS_RESULT),
             topBar = topBar,
         )
     }
