@@ -13,7 +13,7 @@ plugins {
     alias(libs.plugins.kotlin.compose.compiler)
     alias(libs.plugins.dagger.hilt.android)
     alias(libs.plugins.google.ksp)
-    alias(libs.plugins.about.libraries)
+    alias(libs.plugins.about.libraries.android)
     alias(libs.plugins.junit5)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
