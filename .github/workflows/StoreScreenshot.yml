@@ -14,6 +14,8 @@ env:
 
 jobs:
   store-screenshot-test:
+    # The version bump commit only changes the version, so the existing baseline stays valid
+    if: ${{ !startsWith(github.event.head_commit.message, 'Bump app version to') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
