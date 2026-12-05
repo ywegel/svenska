@@ -33,7 +33,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -63,7 +62,6 @@ import com.ramcosta.composedestinations.generated.destinations.SwedishNumbersScr
 import com.ramcosta.composedestinations.generated.destinations.WordGroupQuizScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WordGroupsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import de.ywegel.svenska.BuildConfig
 import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.GeneratorConstants
 import de.ywegel.svenska.data.model.VocabularyContainer
@@ -180,19 +178,15 @@ private fun ContainerScreen(
             item {
                 ContainerActionsFooter(onBonusClick = onBonusClick)
             }
-            if (SHOW_NEW_QUIZ_ENTRY) {
-                // Room for the second FAB, so it doesn't cover the footer
-                item {
-                    Spacer(Modifier.height(SmallFabSize))
-                }
+            // Room for the second FAB, so it doesn't cover the footer
+            item {
+                Spacer(Modifier.height(FabSize))
             }
         }
     }
 }
 
-// TODO: Temporary entry to the new quiz, only in debug builds until it is finished
-private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.DEBUG
-private val SmallFabSize = 40.dp
+private val FabSize = 56.dp
 
 @Composable
 private fun ContainerFabs(onAddEditContainer: (String, Int?) -> Unit, onNewQuizClicked: () -> Unit) {
@@ -200,10 +194,12 @@ private fun ContainerFabs(onAddEditContainer: (String, Int?) -> Unit, onNewQuizC
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacings.m),
     ) {
-        if (SHOW_NEW_QUIZ_ENTRY) {
-            SmallFloatingActionButton(onClick = onNewQuizClicked) {
-                Icon(SvenskaIcons.Quiz, stringResource(R.string.reworkedQuiz_entry))
-            }
+        FloatingActionButton(
+            onClick = onNewQuizClicked,
+            containerColor = SvenskaTheme.colors.tertiary,
+            contentColor = SvenskaTheme.colors.onTertiary,
+        ) {
+            Icon(SvenskaIcons.Quiz, stringResource(R.string.reworkedQuiz_entry))
         }
         AddContainerButtonWithTextDialog(onConfirm = onAddEditContainer, existingContainerId = null) { onClick ->
             FloatingActionButton(onClick) {
