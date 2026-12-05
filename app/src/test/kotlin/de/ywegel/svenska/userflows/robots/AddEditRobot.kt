@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import de.ywegel.svenska.R
@@ -52,9 +51,7 @@ class AddEditRobot(composeRule: AndroidComposeTestRule<*, *>) : Robot(composeRul
 
     fun enterWord(word: String) = enterText(R.string.addEdit_label_word, word)
 
-    fun selectChangingWord(word: String) {
-        composeRule.onNode(changingWordChip(word)).performClick()
-    }
+    fun selectChangingWord(word: String) = clickOn(changingWordChip(word))
 
     fun assertChangingWordIs(word: String) {
         composeRule.onNode(changingWordChip(word) and isSelected()).performScrollTo().assertIsDisplayed()
@@ -116,7 +113,7 @@ class AddEditRobot(composeRule: AndroidComposeTestRule<*, *>) : Robot(composeRul
     fun assertIsFavorite() = composeRule.onNode(favoriteButton).assertIsOn()
 
     fun delete() {
-        composeRule.onNode(deleteButton).performClick()
+        clickOn(deleteButton)
         clickOnText(string(R.string.general_ok))
         waitUntilGone(saveButton)
     }
@@ -125,14 +122,12 @@ class AddEditRobot(composeRule: AndroidComposeTestRule<*, *>) : Robot(composeRul
 
     // Waits until the screen has left composition, otherwise its text fields match the next screen's assertions
     fun save() {
-        composeRule.onNode(saveButton).performClick()
+        clickOn(saveButton)
         waitUntilGone(saveButton)
     }
 
     /** Taps save for an input that can't be saved, so the screen stays. */
-    fun trySave() {
-        composeRule.onNode(saveButton).performClick()
-    }
+    fun trySave() = clickOn(saveButton)
 
     fun assertMissingWordGroupIsReported() =
         assertEventuallyDisplayed(hasText(string(R.string.addEdit_group_selector_invalid_configuration)))

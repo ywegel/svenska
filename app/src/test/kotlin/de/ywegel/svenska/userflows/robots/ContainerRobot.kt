@@ -11,4 +11,6 @@ class ContainerRobot(composeRule: AndroidComposeTestRule<*, *>) : Robot(composeR
     fun assertContainerIsListed(name: String) = assertEventuallyDisplayed(hasText(name))
 
     fun openContainer(name: String) = clickOnText(name)
+
+    fun openNewQuiz() = clickOnDescription(R.string.reworkedQuiz_entry)
 }
