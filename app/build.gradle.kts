@@ -108,7 +108,7 @@ android {
         }
     }
     sourceSets {
-        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+        getByName("androidTest").assets.directories += "$projectDir/schemas"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -128,8 +128,6 @@ android {
         abortOnError = true
         checkAllWarnings = true
         warningsAsErrors = true
-        xmlReport = true
-        htmlReport = true
         checkDependencies = true
         checkGeneratedSources = true
         enable += listOf(
