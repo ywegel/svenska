@@ -47,8 +47,8 @@ jobs:
       - name: Create Release and upload assets
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref }}
-          name: Release ${{ github.ref }}
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
