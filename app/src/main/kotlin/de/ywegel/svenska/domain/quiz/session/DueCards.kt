@@ -10,11 +10,7 @@ import kotlin.time.Instant
 // Pulled forward, so the forms come together with their DE_SV card instead of a few days later on their own
 private const val FORMS_PULL_FORWARD_SHARE = 0.8
 
-fun planDueCards(
-    cards: List<QuizCard>,
-    now: Instant,
-    startOfToday: Instant,
-): List<QuizItem> {
+fun planDueCards(cards: List<QuizCard>, now: Instant, startOfToday: Instant): List<QuizItem> {
     val byFacet = cards.groupBy { it.facet }
     val deSvCards = byFacet[QuizFacet.DE_SV].orEmpty()
     val deSvByWord = deSvCards.associateBy { it.vocabulary.id }

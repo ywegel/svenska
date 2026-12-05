@@ -94,8 +94,7 @@ data class AddEditUiState(
         copy(writtenForms = writtenForms.withAllSlots().mapIndexed { i, old -> if (i == index) form else old })
 
     /** The word group decides how many forms there are, so every missing form gets an empty field. */
-    private fun List<String>.withAllSlots(): List<String> =
-        this + List(maxOf(0, formWordGroup.formCount - size)) { "" }
+    private fun List<String>.withAllSlots(): List<String> = this + List(maxOf(0, formWordGroup.formCount - size)) { "" }
 
     companion object {
         fun fromExistingVocabulary(vocabulary: Vocabulary?): AddEditUiState {

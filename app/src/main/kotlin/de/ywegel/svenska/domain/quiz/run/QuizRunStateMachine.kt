@@ -19,8 +19,7 @@ fun QuizRunState.on(event: QuizRunEvent, checker: AnswerChecker): QuizRunState? 
     QuizRunEvent.Finish -> (this as? QuizRunState.Break)?.let { QuizRunState.Summary(it.stats) }
 }
 
-private fun QuizRunState.Running.cardDone(now: Instant) =
-    next(session.answer(step.repeat), stats.counted(step), now)
+private fun QuizRunState.Running.cardDone(now: Instant) = next(session.answer(step.repeat), stats.counted(step), now)
 
 // A card still asking would move on unanswered
 private val QuizStep.isDone: Boolean

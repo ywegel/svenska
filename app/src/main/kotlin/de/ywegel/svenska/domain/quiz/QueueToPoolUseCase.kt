@@ -16,7 +16,9 @@ class QueueToPoolUseCase @Inject constructor(
         quizPoolRepository.queueToPool(words.map { it.withBuiltFormsIfMissing() }, now)
     }
 
-    private fun Vocabulary.withBuiltFormsIfMissing(): Vocabulary =
-        if (hasForms || wordGroup == WordGroup.Other) this
-        else withForms(FormBuilder.build(word, splitEndings(ending), wordGroup))
+    private fun Vocabulary.withBuiltFormsIfMissing(): Vocabulary = if (hasForms || wordGroup == WordGroup.Other) {
+        this
+    } else {
+        withForms(FormBuilder.build(word, splitEndings(ending), wordGroup))
+    }
 }

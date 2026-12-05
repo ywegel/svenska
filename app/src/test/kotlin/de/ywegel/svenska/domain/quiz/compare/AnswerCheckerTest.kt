@@ -79,10 +79,7 @@ class AnswerCheckerTest {
 
     @ParameterizedTest
     @MethodSource("sameTranslationCases")
-    fun `only another known word with the same translation gets a second try`(
-        typed: String,
-        expected: Boolean,
-    ) {
+    fun `only another known word with the same translation gets a second try`(typed: String, expected: Boolean) {
         // Given
         val checker = AnswerChecker(
             translationsByWord = mapOf(

@@ -133,8 +133,7 @@ object FormBuilder {
     private fun String.withoutUnstressedE(): String = dropLast(2).withSingleFinalConsonant() + last()
 
     // glömm -> glöm, tunn -> tun. Only mm and nn, other double consonants stay: fett, glatt
-    private fun String.withSingleFinalConsonant(): String =
-        if (takeLast(2) in doubledConsonants) dropLast(1) else this
+    private fun String.withSingleFinalConsonant(): String = if (takeLast(2) in doubledConsonants) dropLast(1) else this
 
     private val noForms = BuiltForms(forms = emptyList(), needsReview = false)
     private val enToEtEndings = setOf("t", "et")

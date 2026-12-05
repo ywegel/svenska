@@ -75,7 +75,7 @@ data class QuizPoolEntry(
         return copy(introducedAt = now)
     }
 
-    fun pause(): QuizPoolEntry = copy(isPaused = true)   // init catches a queued word
+    fun pause(): QuizPoolEntry = copy(isPaused = true) // init catches a queued word
 
     fun resume(): QuizPoolEntry = copy(isPaused = false)
 

@@ -290,18 +290,15 @@ class QuizStepStateMachineTest {
         private val DE_SV = TranslationQuestion.DeSv(formsQuestion = null)
 
         /** A translation shown at [SHOWN_AT] and checked at [NOW], without an override. */
-        private fun translationCheck(
-            typed: String,
-            verdict: AnswerVerdict,
-            question: TranslationQuestion = SV_DE,
-        ) = TranslationCheck(
-            question = question,
-            typed = typed,
-            verdict = verdict,
-            override = null,
-            shownAt = SHOWN_AT,
-            checkedAt = NOW,
-        )
+        private fun translationCheck(typed: String, verdict: AnswerVerdict, question: TranslationQuestion = SV_DE) =
+            TranslationCheck(
+                question = question,
+                typed = typed,
+                verdict = verdict,
+                override = null,
+                shownAt = SHOWN_AT,
+                checkedAt = NOW,
+            )
 
         private val WRONG_TRANSLATION = translationCheck(typed = "ljus", verdict = AnswerVerdict.Wrong)
 

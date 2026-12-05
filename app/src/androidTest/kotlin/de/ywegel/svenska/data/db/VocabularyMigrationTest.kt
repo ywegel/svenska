@@ -64,7 +64,11 @@ class VocabularyMigrationTest {
             *ALL_MIGRATIONS,
         ).use { it.version }
 
-        val roomDb = Room.databaseBuilder(instrumentation.targetContext, VocabularyDatabase::class.java, CHAIN_TEST_DB_NAME)
+        val roomDb = Room.databaseBuilder(
+            context = instrumentation.targetContext,
+            klass = VocabularyDatabase::class.java,
+            name = CHAIN_TEST_DB_NAME,
+        )
             .addMigrations(*ALL_MIGRATIONS)
             .build()
         helper.closeWhenFinished(roomDb)

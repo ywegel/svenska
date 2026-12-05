@@ -158,46 +158,46 @@ private fun AddEditContent(
     navigateToWordGroupsScreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(top = Spacings.s),
-            verticalArrangement = Arrangement.spacedBy(Spacings.m),
-        ) {
-            WordGroupSelection(
-                selectedGroup = uiState.selectedWordGroup,
-                selectedSubgroup = uiState.selectedSubGroup,
-                onGroupSelected = callbacks::updateSelectedWordGroup,
-                onSubgroupSelected = callbacks::updateSelectedSubWordGroup,
-                trailingContent = {
-                    IconButton(
-                        icon = SvenskaIcons.Info,
-                        contentDescription = stringResource(
-                            R.string.accessibility_addEdit_navigate_word_group_info_screen,
-                        ),
-                        onClick = navigateToWordGroupsScreen,
-                    )
-                },
-            )
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(top = Spacings.s),
+        verticalArrangement = Arrangement.spacedBy(Spacings.m),
+    ) {
+        WordGroupSelection(
+            selectedGroup = uiState.selectedWordGroup,
+            selectedSubgroup = uiState.selectedSubGroup,
+            onGroupSelected = callbacks::updateSelectedWordGroup,
+            onSubgroupSelected = callbacks::updateSelectedSubWordGroup,
+            trailingContent = {
+                IconButton(
+                    icon = SvenskaIcons.Info,
+                    contentDescription = stringResource(
+                        R.string.accessibility_addEdit_navigate_word_group_info_screen,
+                    ),
+                    onClick = navigateToWordGroupsScreen,
+                )
+            },
+        )
 
-            val sectionModifier = Modifier.padding(horizontal = Spacings.m)
-            WordSection(uiState, callbacks, sectionModifier)
-            OutlinedTextField(
-                modifier = sectionModifier.fillMaxWidth(),
-                value = uiState.translation,
-                onValueChange = callbacks::updateTranslation,
-                label = { Text(stringResource(R.string.addEdit_label_translation)) },
-            )
-            if (uiState.hasForms) {
-                FormsSection(uiState, callbacks, sectionModifier)
-            }
-            ExtrasSection(uiState, callbacks, sectionModifier)
-
-            // Keeps the last field above the floating action button
-            Spacer(Modifier.height(FabClearance))
+        val sectionModifier = Modifier.padding(horizontal = Spacings.m)
+        WordSection(uiState, callbacks, sectionModifier)
+        OutlinedTextField(
+            modifier = sectionModifier.fillMaxWidth(),
+            value = uiState.translation,
+            onValueChange = callbacks::updateTranslation,
+            label = { Text(stringResource(R.string.addEdit_label_translation)) },
+        )
+        if (uiState.hasForms) {
+            FormsSection(uiState, callbacks, sectionModifier)
         }
+        ExtrasSection(uiState, callbacks, sectionModifier)
+
+        // Keeps the last field above the floating action button
+        Spacer(Modifier.height(FabClearance))
+    }
 }
 
 private val FabClearance = Spacings.xxxxl + Spacings.xl

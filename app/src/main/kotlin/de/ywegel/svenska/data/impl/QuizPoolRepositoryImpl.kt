@@ -36,23 +36,22 @@ class QuizPoolRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun withPoolStates(vocabularies: Flow<List<Vocabulary>>): Flow<List<VocabularyWithPoolState>> =
-        combine(
-            vocabularies,
-            quizDao.observeAll().map { entries -> entries.associate { it.vocabularyId to it.poolStatus } }
-                .distinctUntilChanged(),
-            reviewDao.observeVocabularyIdsWithCard(QuizTranslationDirection.DE_SV).distinctSets(),
-            reviewDao.observeFormsKeys().distinctSets(),
-        ) { vocabularyList, statusById, deSvIds, formsKeys ->
-            vocabularyList.map { vocabulary ->
-                val poolState = VocabularyPoolState.of(
-                    status = statusById[vocabulary.id],
-                    hasDeSvCard = vocabulary.id in deSvIds,
-                    hasFormsCard = vocabulary.formsKey in formsKeys,
-                )
-                VocabularyWithPoolState(vocabulary, poolState)
-            }
+    override fun withPoolStates(vocabularies: Flow<List<Vocabulary>>): Flow<List<VocabularyWithPoolState>> = combine(
+        vocabularies,
+        quizDao.observeAll().map { entries -> entries.associate { it.vocabularyId to it.poolStatus } }
+            .distinctUntilChanged(),
+        reviewDao.observeVocabularyIdsWithCard(QuizTranslationDirection.DE_SV).distinctSets(),
+        reviewDao.observeFormsKeys().distinctSets(),
+    ) { vocabularyList, statusById, deSvIds, formsKeys ->
+        vocabularyList.map { vocabulary ->
+            val poolState = VocabularyPoolState.of(
+                status = statusById[vocabulary.id],
+                hasDeSvCard = vocabulary.id in deSvIds,
+                hasFormsCard = vocabulary.formsKey in formsKeys,
+            )
+            VocabularyWithPoolState(vocabulary, poolState)
         }
+    }
 
     override suspend fun removeFromPool(vocabularyId: Int): PoolRemoval = database.withTransaction {
         val entry = quizDao.get(vocabularyId) ?: return@withTransaction PoolRemoval.UNCHANGED

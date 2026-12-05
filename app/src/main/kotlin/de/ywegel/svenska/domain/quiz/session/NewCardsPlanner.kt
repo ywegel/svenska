@@ -12,6 +12,7 @@ import kotlin.time.Instant
 // TODO: Make both a setting
 /** How many new cards a day brings at most, new words and new forms together. */
 const val NEW_PER_DAY = 10
+
 /** Above this many due cards, no new cards come. */
 const val BACKLOG_LIMIT = 100
 

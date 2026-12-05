@@ -113,7 +113,7 @@ class OverviewViewModelDetailScreenTest {
             initialState = mapOf(
                 "containerId" to 1,
             ),
-        )
+        ),
     ): OverviewViewModel {
         return OverviewViewModel(
             savedStateHandle = savedState,

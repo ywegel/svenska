@@ -98,7 +98,6 @@ class QuizCardRepositoryImplTest : RobolectricTest() {
         val QUEUED = QuizPoolEntry(vocabularyId = 0, queuedAt = 1_000L)
         val ACTIVE = QUEUED.copy(introducedAt = 2_000L)
 
-        fun word(id: Int): Vocabulary =
-            vocabulary(id = id).copy(form1 = "lampan", form2 = "lampor", form3 = "lamporna")
+        fun word(id: Int): Vocabulary = vocabulary(id = id).copy(form1 = "lampan", form2 = "lampor", form3 = "lamporna")
     }
 }

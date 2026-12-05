@@ -62,7 +62,7 @@ class VocabularyRepositoryFake(
             vocabularyFlow.map { item ->
                 item.filter {
                     it.word.lowercase().contains(query.lowercase()) &&
-                            (containerId == null || it.containerId == containerId)
+                        (containerId == null || it.containerId == containerId)
                 }
             }
         } else {

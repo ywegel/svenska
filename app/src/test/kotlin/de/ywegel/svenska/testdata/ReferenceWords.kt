@@ -110,7 +110,10 @@ object ReferenceWords {
         en("bakelse", "-n -r -rna", "bakelsen bakelser bakelserna", R),
         en("bibliotekarie", "-n -r -rna", "bibliotekarien bibliotekarier bibliotekarierna", R),
         en(
-            "bibliotekarie", "-n -r -rna", "bibliotekarien bibliotekarier bibliotekarierna", R,
+            "bibliotekarie",
+            "-n -r -rna",
+            "bibliotekarien bibliotekarier bibliotekarierna",
+            R,
             text = "en bibliotekarie (-n, -r, -rna)",
         ),
 
@@ -132,8 +135,12 @@ object ReferenceWords {
         ett("fönster", "-ret - -ren", "fönstret fönster fönstren", UNCHANGED_ETT),
         ett("bekymmer", "-ret - -ren", "bekymret bekymmer bekymren", UNCHANGED_ETT),
         ett(
-            "fenomen", "-et - -en", "fenomenet fenomen fenomenen", UNCHANGED_ETT,
-            text = "ett fenomen (-et, -, -en)", formsNeedReview = true,
+            "fenomen",
+            "-et - -en",
+            "fenomenet fenomen fenomenen",
+            UNCHANGED_ETT,
+            text = "ett fenomen (-et, -, -en)",
+            formsNeedReview = true,
         ),
 
         // group 6b: unchanged en-words
@@ -171,8 +178,12 @@ object ReferenceWords {
         verb("köra", "kör körde kört", "kör körde kört", GROUP_2A),
         verb("glömma", "glömmer glömde glömt", "glömmer glömde glömt", GROUP_2A),
         verb(
-            "känna", "-er kände känt", "känner kände känt", GROUP_2A,
-            text = "känna sig (-er, kände, känt)", suffix = "sig",
+            "känna",
+            "-er kände känt",
+            "känner kände känt",
+            GROUP_2A,
+            text = "känna sig (-er, kände, känt)",
+            suffix = "sig",
         ),
         verb("använda", "-er -de -t", "använder använde använt", GROUP_2A),
         verb("hända", "-er -de -t", "händer hände hänt", GROUP_2A),
@@ -187,8 +198,13 @@ object ReferenceWords {
         verb("byta", "byter bytte bytt", "byter bytte bytt", GROUP_2B),
         verb("åka", "-er åkte åkt", "åker åkte åkt", GROUP_2B, text = "åka (-er, åkte, åkt) till", suffix = "till"),
         verb(
-            "gifta", "-er -te -t", "gifter gifte gift", GROUP_2B,
-            text = "gifta sig (-er, -te, -t) med någon", suffix = "sig med någon", formsNeedReview = true,
+            "gifta",
+            "-er -te -t",
+            "gifter gifte gift",
+            GROUP_2B,
+            text = "gifta sig (-er, -te, -t) med någon",
+            suffix = "sig med någon",
+            formsNeedReview = true,
         ),
 
         // Group 3: -r, -dde
@@ -204,21 +220,37 @@ object ReferenceWords {
         verb("växa", "växer växte vuxit", "växer växte vuxit", GROUP_4_SPECIAL),
         verb("glädja", "glädjer/gläder gladde glatt", "glädjer/gläder gladde glatt", GROUP_4_SPECIAL),
         verb(
-            "ha", "-r hade haft", "har hade haft", GROUP_4_SPECIAL,
-            text = "ha (-r, hade, haft) ont i", suffix = "ont i",
+            "ha",
+            "-r hade haft",
+            "har hade haft",
+            GROUP_4_SPECIAL,
+            text = "ha (-r, hade, haft) ont i",
+            suffix = "ont i",
         ),
         verb("dö", "dör dog dött", "dör dog dött", GROUP_4_SPECIAL, text = "dö ut (dör, dog, dött)", suffix = "ut"),
         verb(
-            "säga", "-er sa/sade sagt", "säger sa/sade sagt", GROUP_4_SPECIAL,
-            text = "säga till (någon) (-er, sa/sade, sagt)", suffix = "till (någon)",
+            "säga",
+            "-er sa/sade sagt",
+            "säger sa/sade sagt",
+            GROUP_4_SPECIAL,
+            text = "säga till (någon) (-er, sa/sade, sagt)",
+            suffix = "till (någon)",
         ),
         verb(
-            "flyga", "-er flög flugit", "flyger flög flugit", GROUP_4_SPECIAL,
-            text = "flyga drake (-er, flög, flugit)", suffix = "drake",
+            "flyga",
+            "-er flög flugit",
+            "flyger flög flugit",
+            GROUP_4_SPECIAL,
+            text = "flyga drake (-er, flög, flugit)",
+            suffix = "drake",
         ),
         verb(
-            "gå", "-r gick gått", "går gick gått", GROUP_4_SPECIAL,
-            text = "gå ut med hunden (-r, gick, gått)", suffix = "ut med hunden",
+            "gå",
+            "-r gick gått",
+            "går gick gått",
+            GROUP_4_SPECIAL,
+            text = "gå ut med hunden (-r, gick, gått)",
+            suffix = "ut med hunden",
         ),
     )
 

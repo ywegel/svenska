@@ -18,21 +18,18 @@ sealed interface VocabularyPoolState {
         /**
          * A facet is unlocked if its card exists
          */
-        fun of(
-            status: QuizPoolStatus?,
-            hasDeSvCard: Boolean,
-            hasFormsCard: Boolean,
-        ): VocabularyPoolState = when (status) {
-            null -> NotInPool
-            QuizPoolStatus.QUEUED -> Queued
-            QuizPoolStatus.PAUSED -> Paused
-            QuizPoolStatus.ACTIVE -> Active(
-                buildSet {
-                    add(QuizFacet.SV_DE)
-                    if (hasDeSvCard) add(QuizFacet.DE_SV)
-                    if (hasFormsCard) add(QuizFacet.FORMS)
-                },
-            )
-        }
+        fun of(status: QuizPoolStatus?, hasDeSvCard: Boolean, hasFormsCard: Boolean): VocabularyPoolState =
+            when (status) {
+                null -> NotInPool
+                QuizPoolStatus.QUEUED -> Queued
+                QuizPoolStatus.PAUSED -> Paused
+                QuizPoolStatus.ACTIVE -> Active(
+                    buildSet {
+                        add(QuizFacet.SV_DE)
+                        if (hasDeSvCard) add(QuizFacet.DE_SV)
+                        if (hasFormsCard) add(QuizFacet.FORMS)
+                    },
+                )
+            }
     }
 }
