@@ -1,6 +1,6 @@
 [versions]
-app-version-code = "31"
-app-version-name = "2026.12.0-rc0"
+app-version-code = "33"
+app-version-name = "2026.12.0-rc1"
 
 agp = "9.5.0"
 dagger-hilt = "2.60.1"
