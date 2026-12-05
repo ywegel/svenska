@@ -6,6 +6,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Roborazzi's preview scanner support is compiled against ComposablePreviewScanner 0.9.x.
+      # 0.10.0 changed the binary signature of ComposablePreview.invoke(), which makes every
+      # generated preview test fail with NoSuchMethodError. Lift this once a Roborazzi release
+      # is built against 0.10+ (Roborazzi main already targets 0.11.0).
+      - dependency-name: "io.github.sergio-sastre.ComposablePreviewScanner:android"
+        versions: [ ">= 0.10.0" ]
     # Every PR runs the emulator tests, so related libraries are bumped together to keep CI time down.
     # A dependency joins the first group it matches, so the specific groups come before androidx.
     groups:
