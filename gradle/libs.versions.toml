@@ -67,8 +67,8 @@ splish-splash-screen = "androidx.core:core-splashscreen:1.2.0"
 # testing
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso-core" }
 kotlinx-coroutines-test = "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0"
-mockk = "io.mockk:mockk:1.14.12"
-mockk-android = "io.mockk:mockk-android:1.14.12"
+mockk = "io.mockk:mockk:1.14.13"
+mockk-android = "io.mockk:mockk-android:1.14.13"
 assertk = "com.willowtreeapps.assertk:assertk:0.28.1"
 turbine = "app.cash.turbine:turbine:1.2.1"
 robolectric = "org.robolectric:robolectric:4.18.1"
