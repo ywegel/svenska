@@ -209,11 +209,7 @@ private fun QuizStartLayout(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun QuizStartScaffold(
-    onNavigateUp: () -> Unit,
-    onOpenSettings: () -> Unit,
-    content: @Composable () -> Unit,
-) {
+private fun QuizStartScaffold(onNavigateUp: () -> Unit, onOpenSettings: () -> Unit, content: @Composable () -> Unit) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

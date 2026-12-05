@@ -83,12 +83,7 @@ private enum class InnerEdge { TOP, BOTTOM }
  * [edge] towards the content keeps cards apart that have the same color as the tint.
  */
 @Composable
-private fun ScrollTintedBar(
-    tinted: Boolean,
-    edge: InnerEdge,
-    insets: WindowInsets,
-    content: @Composable () -> Unit,
-) {
+private fun ScrollTintedBar(tinted: Boolean, edge: InnerEdge, insets: WindowInsets, content: @Composable () -> Unit) {
     val color by animateColorAsState(
         targetValue = if (tinted) SvenskaTheme.colors.surfaceContainer else Color.Transparent,
         label = "scroll tint",

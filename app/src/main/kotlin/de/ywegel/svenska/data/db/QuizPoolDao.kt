@@ -96,7 +96,9 @@ abstract class QuizPoolDao {
     )
     abstract suspend fun getFormsCandidates(minSvDeStreak: Int): List<Vocabulary>
 
-    @Query("UPDATE QuizPoolEntry SET introducedAt = :now WHERE vocabularyId IN (:vocabularyIds) AND introducedAt IS NULL")
+    @Query(
+        "UPDATE QuizPoolEntry SET introducedAt = :now WHERE vocabularyId IN (:vocabularyIds) AND introducedAt IS NULL",
+    )
     protected abstract suspend fun markIntroduced(vocabularyIds: List<Int>, now: Long)
 
     @Query("UPDATE QuizPoolEntry SET formsIntroducedAt = :now WHERE vocabularyId IN (:vocabularyIds)")

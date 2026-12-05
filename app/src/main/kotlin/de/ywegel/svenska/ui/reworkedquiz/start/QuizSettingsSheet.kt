@@ -48,11 +48,7 @@ fun QuizSettingsSheet(limits: NewCardLimits, onLimitsChange: (NewCardLimits) -> 
 }
 
 @Composable
-private fun QuizSettingsContent(
-    limits: NewCardLimits,
-    onLimitsChange: (NewCardLimits) -> Unit,
-    onDone: () -> Unit,
-) {
+private fun QuizSettingsContent(limits: NewCardLimits, onLimitsChange: (NewCardLimits) -> Unit, onDone: () -> Unit) {
     Column(
         modifier = Modifier.padding(start = Spacings.xl, end = Spacings.xl, bottom = Spacings.xl),
         verticalArrangement = Arrangement.spacedBy(Spacings.l),

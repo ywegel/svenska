@@ -7,6 +7,7 @@ private const val MIN_POLYSYLLABIC_VOWELS = 2
 private const val MIN_SHARED_STEM = 2
 private val eBeforeFinalLnrRegex = Regex("[^$VOWELS]e[lnr]$")
 private val droppableVowels = setOf('a', 'e')
+
 // Definite singular without e, only after a vowel or an unstressed ending: penna -n, cykel -n, yrke -t
 internal val bareDefiniteEndings = setOf("-n", "-t")
 private val bareSuffixes = setOf("n", "en", "t", "et", "r", "ar", "or", "er", "na", "arna", "orna", "erna", "rna")

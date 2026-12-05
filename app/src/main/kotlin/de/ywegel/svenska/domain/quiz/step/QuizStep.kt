@@ -117,4 +117,3 @@ private val MAX_REVIEW_DURATION = 60.seconds
 
 internal fun reviewDuration(shownAt: Instant, checkedAt: Instant): Duration =
     minOf(checkedAt - shownAt, MAX_REVIEW_DURATION)
-

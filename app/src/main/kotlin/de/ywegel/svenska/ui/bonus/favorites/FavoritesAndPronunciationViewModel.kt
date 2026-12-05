@@ -40,7 +40,6 @@ class FavoritesAndPronunciationViewModel @Inject constructor(
 
     val navArgs = savedStateHandle.navArgs<FavoritesAndPronunciationScreenNavArgs>()
 
-
     private val detailState = MutableStateFlow<VocabularyDetailState>(VocabularyDetailState.Hidden)
 
     private val vocabularies = when (navArgs.screenType) {

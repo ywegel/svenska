@@ -26,4 +26,3 @@ sealed interface QuizRunState {
 
     data class Summary(val stats: SessionStats) : QuizRunState
 }
-

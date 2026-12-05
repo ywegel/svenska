@@ -3,7 +3,7 @@ package de.ywegel.svenska.userflows
 import com.ramcosta.composedestinations.generated.destinations.OverviewScreenDestination
 import dagger.hilt.android.testing.HiltAndroidTest
 import de.ywegel.svenska.R
-    import de.ywegel.svenska.data.model.Gender
+import de.ywegel.svenska.data.model.Gender
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.WordGroup
 import org.junit.Test

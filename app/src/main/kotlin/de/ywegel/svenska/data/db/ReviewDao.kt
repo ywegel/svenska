@@ -97,11 +97,7 @@ abstract class ReviewDao {
      * existing DE_SV card keeps its progress.
      */
     @Transaction
-    open suspend fun saveReview(
-        card: FacetCard,
-        log: ReviewLog,
-        svDe: SvDeOutcome?,
-    ) {
+    open suspend fun saveReview(card: FacetCard, log: ReviewLog, svDe: SvDeOutcome?) {
         val updatedRows = when (card) {
             is FormsFacetCard -> updateFormsCard(card)
             is TranslationFacetCard -> updateTranslationCard(card)

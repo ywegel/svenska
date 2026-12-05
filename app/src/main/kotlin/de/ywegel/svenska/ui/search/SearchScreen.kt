@@ -83,7 +83,7 @@ fun SearchScreen(navigator: DestinationsNavigator) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val vocabularyWithPoolStates
-            by viewModel.vocabularyWithPoolStatesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+        by viewModel.vocabularyWithPoolStatesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
     SearchScreen(
         uiState = uiState,

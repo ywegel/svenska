@@ -95,13 +95,17 @@ class FormBuilderTest {
         fun formEdgeCases(): List<Arguments> = listOf(
             // Abbreviated piece of a compound
             Arguments.of(
-                "trafikolycka", listOf("-n", "-olyckor", "-olyckorna"), noun,
+                "trafikolycka",
+                listOf("-n", "-olyckor", "-olyckorna"),
+                noun,
                 listOf("trafikolyckan", "trafikolyckor", "trafikolyckorna"),
             ),
             Arguments.of("examen", listOf("-", "examina", "examina"), noun, listOf("examen", "examina", "examina")),
             // Abbreviated piece with a vowel change
             Arguments.of(
-                "storstad", listOf("-en", "-städer", "-städerna"), noun,
+                "storstad",
+                listOf("-en", "-städer", "-städerna"),
+                noun,
                 listOf("storstaden", "storstäder", "storstäderna"),
             ),
             Arguments.of("bidra", listOf("-r", "-drog", "-dragit"), verb, listOf("bidrar", "bidrog", "bidragit")),
@@ -130,7 +134,9 @@ class FormBuilderTest {
             Arguments.of("himmel", listOf("-n", "-ar", "-arna"), noun, listOf("himmeln", "himlar", "himlarna")),
             // Abbreviated piece appears twice in the word
             Arguments.of(
-                "barnbarn", listOf("-et", "-", "-barnen"), noun,
+                "barnbarn",
+                listOf("-et", "-", "-barnen"),
+                noun,
                 listOf("barnbarnet", "barnbarn", "barnbarnen"),
             ),
             // Single letter of a half typed word

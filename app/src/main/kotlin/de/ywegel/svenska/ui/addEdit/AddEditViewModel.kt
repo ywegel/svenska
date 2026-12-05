@@ -151,4 +151,3 @@ class AddEditViewModel @Inject constructor(
 
 internal fun AddEditUiState.withArticleGender(): AddEditUiState =
     wordInput.articleGender?.let { copy(gender = it) } ?: this
-
