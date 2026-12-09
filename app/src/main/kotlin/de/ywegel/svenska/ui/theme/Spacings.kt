@@ -1,6 +1,5 @@
 package de.ywegel.svenska.ui.theme
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -18,6 +17,15 @@ object Spacings {
 }
 
 object UiConstants {
-    val columnHeaderContentPadding = PaddingValues(vertical = Spacings.xs, horizontal = Spacings.m)
-    val columnWithHeaderTopPadding = Spacings.xs
+    // Material3 keeps these internal, so they are copied here.
+    val smallFabSize = 40.dp
+    private val fabSize = 56.dp
+    private val scaffoldFabMargin = 16.dp
+
+    private val lastItemFabSpacing = Spacings.xs
+
+    fun fabStackBottomPadding(fabCount: Int, spacing: Dp): Dp {
+        if (fabCount <= 0) return 0.dp
+        return scaffoldFabMargin + fabSize * fabCount + spacing * (fabCount - 1) + lastItemFabSpacing
+    }
 }

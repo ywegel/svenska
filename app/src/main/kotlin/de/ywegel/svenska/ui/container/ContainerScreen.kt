@@ -49,7 +49,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
@@ -80,6 +79,7 @@ import de.ywegel.svenska.ui.common.VerticalSpacerXXS
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaIcons
 import de.ywegel.svenska.ui.theme.SvenskaTheme
+import de.ywegel.svenska.ui.theme.UiConstants
 
 @Destination<SvenskaGraph>(start = true)
 @Composable
@@ -183,7 +183,7 @@ private fun ContainerScreen(
             if (SHOW_NEW_QUIZ_ENTRY) {
                 // Room for the second FAB, so it doesn't cover the footer
                 item {
-                    Spacer(Modifier.height(SmallFabSize))
+                    Spacer(Modifier.height(UiConstants.smallFabSize))
                 }
             }
         }
@@ -192,7 +192,6 @@ private fun ContainerScreen(
 
 // TODO: Temporary entry to the new quiz, only in debug builds until it is finished
 private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.DEBUG
-private val SmallFabSize = 40.dp
 
 @Composable
 private fun ContainerFabs(onAddEditContainer: (String, Int?) -> Unit, onNewQuizClicked: () -> Unit) {

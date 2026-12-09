@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,13 +57,13 @@ import de.ywegel.svenska.navigation.SvenskaGraph
 import de.ywegel.svenska.ui.common.HorizontalSpacerS
 import de.ywegel.svenska.ui.common.IconButton
 import de.ywegel.svenska.ui.common.TopAppTextBar
-import de.ywegel.svenska.ui.common.VerticalSpacerM
 import de.ywegel.svenska.ui.common.vocabulary.VocabularyList
 import de.ywegel.svenska.ui.common.vocabulary.VocabularyListCallbacks
 import de.ywegel.svenska.ui.common.vocabulary.VocabularyListCallbacksFake
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaIcons
 import de.ywegel.svenska.ui.theme.SvenskaTheme
+import de.ywegel.svenska.ui.theme.UiConstants
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -133,7 +135,8 @@ private fun OverviewScreen(
                 onQuizClick = onQuizClick,
             )
         },
-    ) { contentPadding ->
+    ) { scaffoldPadding ->
+        val contentPadding = scaffoldPadding.withBottomRoomForFabs()
         if (uiState.showCompactVocabularyItem) {
             LazyColumn(
                 contentPadding = contentPadding,
@@ -163,20 +166,36 @@ private fun OverviewScreen(
     }
 }
 
+@Composable
+private fun PaddingValues.withBottomRoomForFabs(): PaddingValues {
+    val layoutDirection = LocalLayoutDirection.current
+    return PaddingValues(
+        start = calculateLeftPadding(layoutDirection),
+        top = calculateTopPadding(),
+        end = calculateRightPadding(layoutDirection),
+        bottom = calculateBottomPadding() + UiConstants.fabStackBottomPadding(
+            fabCount = OVERVIEW_FAB_COUNT,
+            spacing = OVERVIEW_FAB_SPACING,
+        ),
+    )
+}
+
 data class OverviewNavArgs(
     val containerId: Int,
 )
 
 @Composable
 private fun OverviewFab(onAddClick: () -> Unit, onQuizClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.End) {
+    Column(
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(OVERVIEW_FAB_SPACING),
+    ) {
         AnimatedFabWithText(
             onClick = onQuizClick,
             text = stringResource(R.string.overview_fab_quiz),
             icon = SvenskaIcons.Quiz,
             contentDescription = stringResource(R.string.accessibility_overview_fab_quiz),
         )
-        VerticalSpacerM()
         AnimatedFabWithText(
             onClick = onAddClick,
             text = stringResource(R.string.overview_fab_add),
@@ -224,6 +243,8 @@ private fun AnimatedFabWithText(onClick: () -> Unit, text: String, icon: ImageVe
 
 private const val OVERVIEW_FAB_DISAPPEARING_ANIMATION_DELAY = 4000L
 private const val ANIMATION_DURATION_MS = 800
+private const val OVERVIEW_FAB_COUNT = 2
+private val OVERVIEW_FAB_SPACING = Spacings.m
 
 @VisibleForTesting
 @PreviewLightDark
