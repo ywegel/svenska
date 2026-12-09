@@ -28,6 +28,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,7 +57,7 @@ import de.ywegel.svenska.navigation.SvenskaGraph
 import de.ywegel.svenska.ui.common.HorizontalSpacerS
 import de.ywegel.svenska.ui.common.IconButton
 import de.ywegel.svenska.ui.common.TopAppTextBar
-import de.ywegel.svenska.ui.common.VerticalSpacerM
+import de.ywegel.svenska.ui.common.rememberContentPaddingAboveFabs
 import de.ywegel.svenska.ui.common.vocabulary.VocabularyList
 import de.ywegel.svenska.ui.common.vocabulary.VocabularyListCallbacks
 import de.ywegel.svenska.ui.common.vocabulary.VocabularyListCallbacksFake
@@ -110,6 +112,7 @@ private fun OverviewScreen(
     vocabularyListCallbacks: VocabularyListCallbacks,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    var fabStackHeightPx by remember { mutableIntStateOf(0) }
 
     Scaffold(
         topBar = {
@@ -131,9 +134,11 @@ private fun OverviewScreen(
             OverviewFab(
                 onAddClick = navigateToAdd,
                 onQuizClick = onQuizClick,
+                modifier = Modifier.onSizeChanged { fabStackHeightPx = it.height },
             )
         },
-    ) { contentPadding ->
+    ) { scaffoldPadding ->
+        val contentPadding = rememberContentPaddingAboveFabs(scaffoldPadding, fabStackHeightPx)
         if (uiState.showCompactVocabularyItem) {
             LazyColumn(
                 contentPadding = contentPadding,
@@ -168,15 +173,18 @@ data class OverviewNavArgs(
 )
 
 @Composable
-private fun OverviewFab(onAddClick: () -> Unit, onQuizClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.End) {
+private fun OverviewFab(onAddClick: () -> Unit, onQuizClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(Spacings.m),
+    ) {
         AnimatedFabWithText(
             onClick = onQuizClick,
             text = stringResource(R.string.overview_fab_quiz),
             icon = SvenskaIcons.Quiz,
             contentDescription = stringResource(R.string.accessibility_overview_fab_quiz),
         )
-        VerticalSpacerM()
         AnimatedFabWithText(
             onClick = onAddClick,
             text = stringResource(R.string.overview_fab_add),

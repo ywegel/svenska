@@ -1,6 +1,5 @@
 package de.ywegel.svenska.ui.theme
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -15,9 +14,4 @@ object Spacings {
     val xxl: Dp = 32.dp
     val xxxl: Dp = 44.dp
     val xxxxl: Dp = 60.dp
-}
-
-object UiConstants {
-    val columnHeaderContentPadding = PaddingValues(vertical = Spacings.xs, horizontal = Spacings.m)
-    val columnWithHeaderTopPadding = Spacings.xs
 }

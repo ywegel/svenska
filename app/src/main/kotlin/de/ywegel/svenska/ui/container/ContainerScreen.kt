@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -39,6 +37,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,10 +45,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
@@ -77,6 +76,7 @@ import de.ywegel.svenska.ui.common.HorizontalSpacerM
 import de.ywegel.svenska.ui.common.IconButton
 import de.ywegel.svenska.ui.common.VerticalSpacerXS
 import de.ywegel.svenska.ui.common.VerticalSpacerXXS
+import de.ywegel.svenska.ui.common.rememberContentPaddingAboveFabs
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaIcons
 import de.ywegel.svenska.ui.theme.SvenskaTheme
@@ -139,6 +139,7 @@ private fun ContainerScreen(
     onNewQuizClicked: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    var fabStackHeightPx by remember { mutableIntStateOf(0) }
 
     BackHandler(uiState.isEditModeMode) {
         toggleIsEditMode(false)
@@ -157,14 +158,18 @@ private fun ContainerScreen(
             )
         },
         floatingActionButton = {
-            ContainerFabs(onAddEditContainer = onAddEditContainer, onNewQuizClicked = onNewQuizClicked)
+            ContainerFabs(
+                onAddEditContainer = onAddEditContainer,
+                onNewQuizClicked = onNewQuizClicked,
+                modifier = Modifier.onSizeChanged { fabStackHeightPx = it.height },
+            )
         },
-    ) { contentPadding ->
+    ) { scaffoldPadding ->
         LazyColumn(
             modifier = Modifier
-                .consumeWindowInsets(contentPadding)
+                .consumeWindowInsets(scaffoldPadding)
                 .padding(horizontal = Spacings.m),
-            contentPadding = contentPadding,
+            contentPadding = rememberContentPaddingAboveFabs(scaffoldPadding, fabStackHeightPx),
             verticalArrangement = Arrangement.spacedBy(Spacings.m),
         ) {
             items(uiState.containers, key = { it.id }) { container ->
@@ -180,23 +185,21 @@ private fun ContainerScreen(
             item {
                 ContainerActionsFooter(onBonusClick = onBonusClick)
             }
-            if (SHOW_NEW_QUIZ_ENTRY) {
-                // Room for the second FAB, so it doesn't cover the footer
-                item {
-                    Spacer(Modifier.height(SmallFabSize))
-                }
-            }
         }
     }
 }
 
 // TODO: Temporary entry to the new quiz, only in debug builds until it is finished
 private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.DEBUG
-private val SmallFabSize = 40.dp
 
 @Composable
-private fun ContainerFabs(onAddEditContainer: (String, Int?) -> Unit, onNewQuizClicked: () -> Unit) {
+private fun ContainerFabs(
+    onAddEditContainer: (String, Int?) -> Unit,
+    onNewQuizClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacings.m),
     ) {
