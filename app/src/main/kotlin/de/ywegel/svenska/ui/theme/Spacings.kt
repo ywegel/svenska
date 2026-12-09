@@ -15,17 +15,3 @@ object Spacings {
     val xxxl: Dp = 44.dp
     val xxxxl: Dp = 60.dp
 }
-
-object UiConstants {
-    // Material3 keeps these internal, so they are copied here.
-    val smallFabSize = 40.dp
-    private val fabSize = 56.dp
-    private val scaffoldFabMargin = 16.dp
-
-    private val lastItemFabSpacing = Spacings.xs
-
-    fun fabStackBottomPadding(fabCount: Int, spacing: Dp): Dp {
-        if (fabCount <= 0) return 0.dp
-        return scaffoldFabMargin + fabSize * fabCount + spacing * (fabCount - 1) + lastItemFabSpacing
-    }
-}
