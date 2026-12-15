@@ -12,6 +12,7 @@ import de.ywegel.svenska.data.db.quiz.FsrsColumns
 import de.ywegel.svenska.data.db.quiz.QuizPoolEntry
 import de.ywegel.svenska.data.db.quiz.TranslationFacetCard
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.QuizPoolStatus
 import de.ywegel.svenska.data.model.quiz.QuizTranslationDirection
 import kotlinx.coroutines.flow.Flow
@@ -61,8 +62,16 @@ abstract class QuizPoolDao {
     )
     abstract suspend fun countIntroducedSince(since: Long): Int
 
-    @Query("SELECT COUNT(*) FROM QuizPoolEntry WHERE introducedAt IS NULL")
-    abstract suspend fun countQueued(): Int
+    @Query(
+        """
+        SELECT COUNT(CASE WHEN QuizPoolEntry.introducedAt IS NULL THEN 1 END) AS queued,
+            COUNT(CASE WHEN QuizPoolEntry.introducedAt IS NOT NULL AND NOT QuizPoolEntry.isPaused THEN 1 END) AS active,
+            COUNT(CASE WHEN Vocabulary.formsNeedReview THEN 1 END) AS formsNeedReview
+        FROM QuizPoolEntry
+        JOIN Vocabulary ON Vocabulary.id = QuizPoolEntry.vocabularyId
+        """,
+    )
+    abstract suspend fun count(): PoolCounts
 
     /**
      * The next [limit] [QuizPoolStatus.QUEUED] words, first in, first out.

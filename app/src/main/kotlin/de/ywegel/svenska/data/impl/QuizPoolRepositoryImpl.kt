@@ -9,6 +9,7 @@ import de.ywegel.svenska.data.db.VocabularyDatabase
 import de.ywegel.svenska.data.db.VocabularyForms
 import de.ywegel.svenska.data.db.quiz.QuizPoolEntry
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
 import de.ywegel.svenska.data.model.quiz.QuizPoolStatus
 import de.ywegel.svenska.data.model.quiz.QuizTranslationDirection
@@ -87,7 +88,7 @@ class QuizPoolRepositoryImpl @Inject constructor(
             .filter { it.formsKey != null && it.formsKey !in existingFormsKeys }
     }
 
-    override suspend fun countQueued(): Int = quizDao.countQueued()
+    override suspend fun countPool(): PoolCounts = quizDao.count()
 
     override suspend fun queuedWords(limit: Int): List<Vocabulary> =
         if (limit > 0) quizDao.getQueued(limit) else emptyList()

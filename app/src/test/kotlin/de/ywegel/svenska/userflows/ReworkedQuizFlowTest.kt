@@ -68,6 +68,33 @@ class ReworkedQuizFlowTest : UserFlowTest() {
     }
 
     @Test
+    fun `the pool opens even with no words in it`() {
+        // Given
+        launchApp()
+        container { openNewQuiz() }
+
+        // When
+        quizStart { openPool() }
+
+        // Then
+        quizStart { assertPoolIsOpen() }
+    }
+
+    @Test
+    fun `words with doubtful forms lead to the pool`() {
+        // Given
+        givenNewWord(givenContainer(name = "Words"), TACK.copy(formsNeedReview = true))
+        launchApp()
+        container { openNewQuiz() }
+
+        // When
+        quizStart { openFormsToCheck() }
+
+        // Then
+        quizStart { assertPoolIsOpen() }
+    }
+
+    @Test
     fun `a right answer is rated Good`() {
         // Given
         givenTackIsDue()

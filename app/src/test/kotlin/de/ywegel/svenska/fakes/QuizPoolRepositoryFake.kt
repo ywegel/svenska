@@ -2,6 +2,7 @@ package de.ywegel.svenska.fakes
 
 import de.ywegel.svenska.data.QuizPoolRepository
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
 import de.ywegel.svenska.data.model.quiz.VocabularyPoolState
 import de.ywegel.svenska.data.model.quiz.VocabularyWithPoolState
@@ -52,7 +53,8 @@ class QuizPoolRepositoryFake(
 
     override suspend fun formsCandidates(minSvDeStreak: Int): List<Vocabulary> = formsCandidates
 
-    override suspend fun countQueued(): Int = queuedWords.size
+    override suspend fun countPool(): PoolCounts =
+        PoolCounts(queued = queuedWords.size, active = 0, formsNeedReview = 0)
 
     override suspend fun queuedWords(limit: Int): List<Vocabulary> = queuedWords.take(limit)
 

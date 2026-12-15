@@ -2,6 +2,7 @@ package de.ywegel.svenska.domain.quiz.session
 
 import de.ywegel.svenska.data.QuizCardRepository
 import de.ywegel.svenska.data.QuizPoolRepository
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import kotlinx.datetime.TimeZone
 import javax.inject.Inject
 import kotlin.math.ceil
@@ -26,13 +27,13 @@ class PreviewQuizSessionUseCase @Inject constructor(
     suspend operator fun invoke(now: Instant): QuizSessionPreview {
         val plan = planner.plan(now)
         val forecast = dueForecast(plan.activeCards, now, timeZone, DUE_FORECAST_DAYS)
-        val queuedCount = quizPoolRepository.countQueued()
+        val pool = quizPoolRepository.countPool()
 
         if (plan.items.isEmpty()) {
             return QuizSessionPreview.NothingDue(
                 nextDueIn = plan.activeCards.filter { it.fsrs.due > now }.minOfOrNull { it.fsrs.due }?.let { it - now },
                 dueTomorrowCount = forecast[1],
-                isPoolEmpty = queuedCount == 0,
+                pool = pool,
             )
         }
         val dueCount = plan.items.count { it !is QuizItem.Intro }
@@ -42,7 +43,7 @@ class PreviewQuizSessionUseCase @Inject constructor(
             newFormsCount = plan.newCards.forms.size,
             estimatedMinutes = estimateMinutes(dueCount = dueCount, newCount = plan.items.size - dueCount),
             backlogCount = plan.backlogCount,
-            queuedCount = queuedCount,
+            pool = pool,
             dueForecast = forecast,
         )
     }
@@ -52,10 +53,12 @@ class PreviewQuizSessionUseCase @Inject constructor(
 }
 
 sealed interface QuizSessionPreview {
+    /** The words in the pool right now, also the queued ones that come today. */
+    val pool: PoolCounts
+
     /**
      * @property dueCount The quiz items of the session without the intros of the new cards.
      * @property backlogCount The due cards that decide whether new cards may come, see [BACKLOG_LIMIT].
-     * @property queuedCount The words waiting in the pool, also those that come today.
      * @property dueForecast Due cards per quiz day, starting with today, see [dueForecast].
      */
     data class Ready(
@@ -64,11 +67,14 @@ sealed interface QuizSessionPreview {
         val newFormsCount: Int,
         val estimatedMinutes: Int,
         val backlogCount: Int,
-        val queuedCount: Int,
+        override val pool: PoolCounts,
         val dueForecast: List<Int>,
     ) : QuizSessionPreview
 
     /** @property nextDueIn `null` if no card is scheduled at all yet. */
-    data class NothingDue(val nextDueIn: Duration?, val dueTomorrowCount: Int, val isPoolEmpty: Boolean) :
-        QuizSessionPreview
+    data class NothingDue(
+        val nextDueIn: Duration?,
+        val dueTomorrowCount: Int,
+        override val pool: PoolCounts,
+    ) : QuizSessionPreview
 }
