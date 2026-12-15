@@ -576,6 +576,41 @@
     <string name="reworkedQuiz_free_practice_description">Practice with filters. Doesn’t change your schedule.</string>
 
     <string name="reworkedQuiz_pool_title">Word pool</string>
+    <string name="reworkedQuiz_pool_sort">Sort</string>
+    <string name="reworkedQuiz_pool_status_waiting">Waiting</string>
+    <string name="reworkedQuiz_pool_status_active">Active</string>
+    <string name="reworkedQuiz_pool_status_paused">Paused</string>
+    <string name="reworkedQuiz_pool_check_forms">Check forms</string>
+    <string name="reworkedQuiz_pool_nothing_to_check">Nothing to check</string>
+    <plurals name="reworkedQuiz_pool_forms_count">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+    <string name="reworkedQuiz_pool_already_started">Already started</string>
+    <string name="reworkedQuiz_pool_today">Today</string>
+    <string name="reworkedQuiz_pool_today_hint">next new words</string>
+    <string name="reworkedQuiz_pool_tomorrow">Tomorrow</string>
+    <string name="reworkedQuiz_pool_tomorrow_hint">if nothing piles up</string>
+    <string name="reworkedQuiz_pool_sort_title">Sort by</string>
+    <string name="reworkedQuiz_pool_sort_queue_time">Queue time</string>
+    <string name="reworkedQuiz_pool_sort_oldest_first">Oldest first</string>
+    <string name="reworkedQuiz_pool_sort_newest_first">Newest first</string>
+    <string name="reworkedQuiz_pool_sort_status">Status</string>
+    <string name="reworkedQuiz_pool_sort_status_order">Active, waiting, paused</string>
+    <string name="reworkedQuiz_pool_sort_status_order_reversed">Paused, waiting, active</string>
+    <string name="reworkedQuiz_pool_sort_ascending">Ascending</string>
+    <string name="reworkedQuiz_pool_sort_descending">Descending</string>
+    <string name="reworkedQuiz_pool_empty_forms_title">All forms checked</string>
+    <string name="reworkedQuiz_pool_empty_forms">No word in your pool has doubtful forms.</string>
+    <string name="reworkedQuiz_pool_empty_forms_waiting">No waiting word in your pool has doubtful forms.</string>
+    <string name="reworkedQuiz_pool_empty_forms_active">No active word in your pool has doubtful forms.</string>
+    <string name="reworkedQuiz_pool_empty_forms_paused">No paused word in your pool has doubtful forms.</string>
+    <string name="reworkedQuiz_pool_empty_title">No words</string>
+    <string name="reworkedQuiz_pool_empty_title_waiting">No waiting words</string>
+    <string name="reworkedQuiz_pool_empty_title_active">No active words</string>
+    <string name="reworkedQuiz_pool_empty_title_paused">No paused words</string>
+    <string name="reworkedQuiz_pool_empty">Nothing in your pool matches this filter.</string>
+    <string name="reworkedQuiz_pool_show_all">Show all</string>
 
     <string name="reworkedQuiz_settings_title">Quiz settings</string>
     <string name="reworkedQuiz_settings_new_per_day">New cards per day</string>
