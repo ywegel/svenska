@@ -1,6 +1,7 @@
 package de.ywegel.svenska.data
 
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
 import de.ywegel.svenska.data.model.quiz.VocabularyWithPoolState
 import kotlinx.coroutines.flow.Flow
@@ -43,8 +44,7 @@ interface QuizPoolRepository {
      */
     suspend fun formsCandidates(minSvDeStreak: Int): List<Vocabulary>
 
-    /** How many words wait in the pool to be introduced. */
-    suspend fun countQueued(): Int
+    suspend fun countPool(): PoolCounts
 
     /**
      * The next [limit] queued words, first in, first out.

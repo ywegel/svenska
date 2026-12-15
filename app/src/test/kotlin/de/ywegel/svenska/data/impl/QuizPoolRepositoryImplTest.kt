@@ -13,6 +13,7 @@ import de.ywegel.svenska.data.db.quiz.FsrsColumns
 import de.ywegel.svenska.data.db.quiz.QuizPoolEntry
 import de.ywegel.svenska.data.db.quiz.TranslationFacetCard
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
 import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.quiz.QuizTranslationDirection
@@ -152,17 +153,33 @@ class QuizPoolRepositoryImplTest : RobolectricTest() {
     }
 
     @Test
-    fun `Only queued words count as queued`() = runTest {
+    fun `Counts the queued and the active words, but no paused ones`() = runTest {
         // Given
         insert(word(id = 2), queued().copy(vocabularyId = 2))
         insert(word(id = 3), queued().copy(vocabularyId = 3))
         insert(word(id = 4), active().copy(vocabularyId = 4))
+        insert(word(id = 5), active().copy(vocabularyId = 5, isPaused = true))
 
         // When
-        val count = repository.countQueued()
+        val counts = repository.countPool()
 
         // Then
-        expectThat(count).isEqualTo(2)
+        expectThat(counts).isEqualTo(PoolCounts(queued = 2, active = 1, formsNeedReview = 0))
+    }
+
+    @Test
+    fun `Words with forms to review count in every status, but only in the pool`() = runTest {
+        // Given
+        insert(word(id = 2).copy(formsNeedReview = true), queued().copy(vocabularyId = 2))
+        insert(word(id = 3).copy(formsNeedReview = true), active().copy(vocabularyId = 3))
+        insert(word(id = 4).copy(formsNeedReview = true), active().copy(vocabularyId = 4, isPaused = true))
+        db.vocabulary().upsertVocabulary(word(id = 5).copy(formsNeedReview = true))
+
+        // When
+        val counts = repository.countPool()
+
+        // Then
+        expectThat(counts.formsNeedReview).isEqualTo(3)
     }
 
     @Test

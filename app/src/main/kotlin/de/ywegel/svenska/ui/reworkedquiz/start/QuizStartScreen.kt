@@ -2,6 +2,7 @@ package de.ywegel.svenska.ui.reworkedquiz.start
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,16 +23,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -46,11 +49,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
@@ -64,10 +68,12 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.generated.destinations.ContainerScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.QuizPoolScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.QuizRunScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WordGroupQuizScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import de.ywegel.svenska.R
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.domain.quiz.session.BACKLOG_LIMIT
 import de.ywegel.svenska.domain.quiz.session.NEW_PER_DAY
 import de.ywegel.svenska.domain.quiz.session.QuizSessionPreview
@@ -111,6 +117,8 @@ fun QuizStartScreen(navigator: DestinationsNavigator) {
         onLimitsChange = {},
         onNavigateUp = { navigator.navigateUp() },
         onStart = { navigator.navigate(QuizRunScreenDestination) },
+        onOpenPool = { navigator.navigate(QuizPoolScreenDestination(checkForms = false)) },
+        onCheckForms = { navigator.navigate(QuizPoolScreenDestination(checkForms = true)) },
         onOpenWordLists = { navigator.popBackStack(ContainerScreenDestination, inclusive = false) },
         onFreePractice = { navigator.navigate(WordGroupQuizScreenDestination(containerId = null)) },
     )
@@ -124,6 +132,8 @@ fun QuizStartScreen(
     onLimitsChange: (NewCardLimits) -> Unit,
     onNavigateUp: () -> Unit,
     onStart: () -> Unit,
+    onOpenPool: () -> Unit,
+    onCheckForms: () -> Unit,
     onOpenWordLists: () -> Unit,
     onFreePractice: () -> Unit,
 ) {
@@ -155,18 +165,16 @@ fun QuizStartScreen(
                         estimatedMinutes = preview.estimatedMinutes,
                         onStart = onStart,
                     )
-                    NewWordsCard(
-                        poolWaitingCount = preview.queuedCount,
-                        newPerDay = limits.newPerDay,
-                        backlogCount = preview.backlogCount,
-                        backlogLimit = limits.backlogLimit,
-                    )
+                    PoolCard(pool = preview.pool, onOpenPool = onOpenPool, onCheckForms = onCheckForms) {
+                        BacklogRow(backlogCount = preview.backlogCount, limits = limits)
+                    }
                     DueForecast(dueCounts = preview.dueForecast)
                 }
 
                 is QuizSessionPreview.NothingDue -> {
                     NothingDueCard(nextDueIn = preview.nextDueIn, dueTomorrowCount = preview.dueTomorrowCount)
-                    if (preview.isPoolEmpty) EmptyPoolHint(onOpenWordLists = onOpenWordLists)
+                    PoolCard(pool = preview.pool, onOpenPool = onOpenPool, onCheckForms = onCheckForms)
+                    if (preview.pool.queued == 0) NoWordsWaitingHint(onOpenWordLists = onOpenWordLists)
                 }
             }
         }
@@ -279,50 +287,89 @@ private fun TodayCard(
     }
 }
 
-/** Where today's new words come from, and whether the backlog holds them back. */
+/** The way into the pool, and to the words in it whose forms need review. */
 @Composable
-private fun NewWordsCard(poolWaitingCount: Int, newPerDay: Int, backlogCount: Int, backlogLimit: Int) {
-    QuizCard(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(vertical = Spacings.xxs),
-        verticalArrangement = Arrangement.Top,
+private fun PoolCard(
+    pool: PoolCounts,
+    onOpenPool: () -> Unit,
+    onCheckForms: () -> Unit,
+    additionalRow: @Composable () -> Unit = {},
+) {
+    // The card rounds the outer corners, the rows only those towards their neighbors
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(SvenskaTheme.shapes.extraLarge),
+        verticalArrangement = Arrangement.spacedBy(Spacings.xxxs),
     ) {
-        // TODO: Open the pool from here, once there is a screen for it
-        StartListItem(
-            icon = Icons.AutoMirrored.Outlined.List,
-            headline = pluralStringResource(
-                R.plurals.reworkedQuiz_start_pool_waiting,
-                poolWaitingCount,
-                poolWaitingCount,
-            ),
-            supporting = pluralStringResource(R.plurals.reworkedQuiz_start_pool_pace, newPerDay, newPerDay),
+        PoolCardRow(
+            icon = SvenskaIcons.Layers,
+            headline = stringResource(R.string.reworkedQuiz_pool_title),
+            supporting = listOf(
+                pluralStringResource(R.plurals.reworkedQuiz_start_pool_waiting, pool.queued, pool.queued),
+                pluralStringResource(R.plurals.reworkedQuiz_start_pool_active, pool.active, pool.active),
+            ).joinToString(PARTS_SEPARATOR),
+            modifier = Modifier.clickable(role = Role.Button, onClick = onOpenPool),
+            trailingContent = { OpenIcon() },
         )
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = Spacings.m),
-            color = SvenskaTheme.colors.outlineVariant,
-        )
-        StartListItem(
-            icon = SvenskaIcons.Schedule,
-            headline = stringResource(R.string.reworkedQuiz_start_backlog, backlogCount, backlogLimit),
-            supporting = stringResource(
-                if (backlogCount > backlogLimit) {
-                    R.string.reworkedQuiz_start_backlog_full
-                } else {
-                    R.string.reworkedQuiz_start_backlog_open
-                },
-            ),
-        )
+        if (pool.formsNeedReview > 0) {
+            PoolCardRow(
+                icon = SvenskaIcons.WarningAmber,
+                headline = stringResource(R.string.reworkedQuiz_start_check_forms),
+                supporting = pluralStringResource(
+                    R.plurals.reworkedQuiz_start_check_forms_count,
+                    pool.formsNeedReview,
+                    pool.formsNeedReview,
+                ),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onCheckForms),
+                colors = ListItemDefaults.colors(
+                    containerColor = SvenskaTheme.colors.errorContainer,
+                    headlineColor = SvenskaTheme.colors.onErrorContainer,
+                    supportingColor = SvenskaTheme.colors.onErrorContainer,
+                    leadingIconColor = SvenskaTheme.colors.error,
+                    trailingIconColor = SvenskaTheme.colors.onErrorContainer,
+                ),
+                trailingContent = { OpenIcon() },
+            )
+        }
+        additionalRow()
     }
 }
 
+/** Whether the backlog holds new words back. */
 @Composable
-private fun StartListItem(icon: ImageVector, headline: String, supporting: String) {
+private fun BacklogRow(backlogCount: Int, limits: NewCardLimits) {
+    PoolCardRow(
+        icon = SvenskaIcons.Schedule,
+        headline = stringResource(R.string.reworkedQuiz_start_backlog, backlogCount, limits.backlogLimit),
+        supporting = if (backlogCount > limits.backlogLimit) {
+            stringResource(R.string.reworkedQuiz_start_backlog_full)
+        } else {
+            pluralStringResource(R.plurals.reworkedQuiz_start_backlog_open, limits.newPerDay, limits.newPerDay)
+        },
+    )
+}
+
+@Composable
+private fun PoolCardRow(
+    icon: ImageVector,
+    headline: String,
+    supporting: String,
+    modifier: Modifier = Modifier,
+    colors: ListItemColors = ListItemDefaults.colors(containerColor = SvenskaTheme.colors.surfaceContainer),
+    trailingContent: @Composable (() -> Unit)? = null,
+) {
     ListItem(
         headlineContent = { Text(headline) },
+        modifier = Modifier.clip(SvenskaTheme.shapes.extraSmall).then(modifier),
         supportingContent = { Text(supporting) },
         leadingContent = { Icon(icon, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        trailingContent = trailingContent,
+        colors = colors,
     )
+}
+
+@Composable
+private fun OpenIcon() {
+    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
 }
 
 @Composable
@@ -419,7 +466,7 @@ private fun Duration.relativeToNow(): String =
     DateUtils.getRelativeTimeSpanString(inWholeMilliseconds, 0L, DateUtils.MINUTE_IN_MILLIS).toString()
 
 @Composable
-private fun EmptyPoolHint(onOpenWordLists: () -> Unit) {
+private fun NoWordsWaitingHint(onOpenWordLists: () -> Unit) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Spacings.m), verticalArrangement = Arrangement.spacedBy(Spacings.xs)) {
             Text(stringResource(R.string.reworkedQuiz_start_pool_empty), style = SvenskaTheme.typography.bodyLarge)
@@ -473,7 +520,7 @@ private fun QuizStartReadyPreview() {
                     newFormsCount = 2,
                     estimatedMinutes = 12,
                     backlogCount = 41,
-                    queuedCount = 23,
+                    pool = PoolCounts(queued = 23, active = 140, formsNeedReview = 4),
                     dueForecast = listOf(34, 18, 22, 9, 14, 6, 11),
                 ),
             ),
@@ -481,6 +528,8 @@ private fun QuizStartReadyPreview() {
             onLimitsChange = {},
             onNavigateUp = {},
             onStart = {},
+            onOpenPool = {},
+            onCheckForms = {},
             onOpenWordLists = {},
             onFreePractice = {},
         )
@@ -496,12 +545,18 @@ private fun QuizStartNothingDuePreview() {
     SvenskaTheme {
         QuizStartScreen(
             state = QuizStartState.Loaded(
-                QuizSessionPreview.NothingDue(nextDueIn = 9.hours, dueTomorrowCount = 18, isPoolEmpty = true),
+                QuizSessionPreview.NothingDue(
+                    nextDueIn = 9.hours,
+                    dueTomorrowCount = 18,
+                    pool = PoolCounts(queued = 0, active = 140, formsNeedReview = 0),
+                ),
             ),
             limits = NewCardLimits(newPerDay = 10, backlogLimit = 100),
             onLimitsChange = {},
             onNavigateUp = {},
             onStart = {},
+            onOpenPool = {},
+            onCheckForms = {},
             onOpenWordLists = {},
             onFreePractice = {},
         )
@@ -518,6 +573,8 @@ private fun QuizStartLoadingPreview() {
             onLimitsChange = {},
             onNavigateUp = {},
             onStart = {},
+            onOpenPool = {},
+            onCheckForms = {},
             onOpenWordLists = {},
             onFreePractice = {},
         )

@@ -1,6 +1,7 @@
 package de.ywegel.svenska.domain.quiz.session
 
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.QuizCard
 import de.ywegel.svenska.data.model.quiz.QuizFacet
 import de.ywegel.svenska.data.model.vocabulary
@@ -41,7 +42,7 @@ class PreviewQuizSessionUseCaseTest {
             get { backlogCount }.isEqualTo(3)
             get { newWordsCount }.isEqualTo(2)
             get { newFormsCount }.isEqualTo(1)
-            get { queuedCount }.isEqualTo(2)
+            get { this.pool.queued }.isEqualTo(2)
         }
     }
 
@@ -92,7 +93,11 @@ class PreviewQuizSessionUseCaseTest {
 
         // Then
         expectThat(preview).isEqualTo(
-            QuizSessionPreview.NothingDue(nextDueIn = 2.hours, dueTomorrowCount = 1, isPoolEmpty = true),
+            QuizSessionPreview.NothingDue(
+                nextDueIn = 2.hours,
+                dueTomorrowCount = 1,
+                pool = PoolCounts(queued = 0, active = 0, formsNeedReview = 0),
+            ),
         )
     }
 

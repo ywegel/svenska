@@ -540,15 +540,23 @@
     </plurals>
     <string name="reworkedQuiz_start_action">Start</string>
     <plurals name="reworkedQuiz_start_pool_waiting">
-        <item quantity="one">%1$d word waiting</item>
-        <item quantity="other">%1$d words waiting</item>
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
     </plurals>
-    <plurals name="reworkedQuiz_start_pool_pace">
-        <item quantity="one">%1$d new per day · in pool order</item>
-        <item quantity="other">%1$d new per day · in pool order</item>
+    <plurals name="reworkedQuiz_start_pool_active">
+        <item quantity="one">%1$d active</item>
+        <item quantity="other">%1$d active</item>
+    </plurals>
+    <string name="reworkedQuiz_start_check_forms">Check forms</string>
+    <plurals name="reworkedQuiz_start_check_forms_count">
+        <item quantity="one">%1$d word has doubtful forms</item>
+        <item quantity="other">%1$d words have doubtful forms</item>
     </plurals>
     <string name="reworkedQuiz_start_backlog">Backlog %1$d of %2$d</string>
-    <string name="reworkedQuiz_start_backlog_open">New words keep coming</string>
+    <plurals name="reworkedQuiz_start_backlog_open">
+        <item quantity="one">New words keep coming · %1$d per day</item>
+        <item quantity="other">New words keep coming · %1$d per day</item>
+    </plurals>
     <string name="reworkedQuiz_start_backlog_full">No new words until fewer are due</string>
     <plurals name="reworkedQuiz_start_forecast">
         <item quantity="one">Next %1$d day</item>
@@ -561,11 +569,13 @@
     </plurals>
     <string name="reworkedQuiz_start_nothing_due">All done for today</string>
     <string name="reworkedQuiz_start_next_due">Next cards: %1$s</string>
-    <string name="reworkedQuiz_start_pool_empty">Your pool is empty</string>
-    <string name="reworkedQuiz_start_pool_empty_description">No new words are waiting. Swipe words in a word list to add them, or add a whole list at once.</string>
+    <string name="reworkedQuiz_start_pool_empty">No new words are waiting</string>
+    <string name="reworkedQuiz_start_pool_empty_description">Swipe words in a word list to add them, or add a whole list at once.</string>
     <string name="reworkedQuiz_start_open_word_lists">Open word lists</string>
     <string name="reworkedQuiz_free_practice">Free practice</string>
     <string name="reworkedQuiz_free_practice_description">Practice with filters. Doesn’t change your schedule.</string>
+
+    <string name="reworkedQuiz_pool_title">Word pool</string>
 
     <string name="reworkedQuiz_settings_title">Quiz settings</string>
     <string name="reworkedQuiz_settings_new_per_day">New cards per day</string>
