@@ -161,6 +161,14 @@ jobs:
     with:
       tests-result: ${{ needs.screenshot_tests.result }}
 
+  smoke_test:
+    name: Smoke Test (release build)
+    needs: [ lint, unit_tests ]
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/SmokeTest.yml
+
   build-and-test:
     name: Build and Run Instrumentation Tests
     needs: [ lint, unit_tests ]
