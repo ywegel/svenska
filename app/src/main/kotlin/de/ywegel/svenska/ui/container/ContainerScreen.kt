@@ -189,8 +189,8 @@ private fun ContainerScreen(
     }
 }
 
-// TODO: Temporary entry to the new quiz, only in debug builds until it is finished
-private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.DEBUG
+// TODO: Temporary entry to the new quiz, only in debug and smoke builds until it is finished
+private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.SHOW_NEW_QUIZ_ENTRY
 
 @Composable
 private fun ContainerFabs(

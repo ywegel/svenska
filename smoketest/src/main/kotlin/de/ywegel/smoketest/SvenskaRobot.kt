@@ -1,6 +1,7 @@
 package de.ywegel.smoketest
 
 import android.content.Intent
+import android.widget.EditText
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -14,6 +15,9 @@ const val APP_PACKAGE = "de.ywegel.svenska"
 
 private const val LAUNCH_TIMEOUT_MS = 15_000L
 private const val UI_TIMEOUT_MS = 5_000L
+
+/** About 5ms each, a quick but not flung swipe. */
+private const val SWIPE_STEPS = 20
 
 /** Shared through the FileProvider declared in the manifest, see res/xml/smoke_file_paths.xml */
 private const val SHARED_FILES_DIR = "smoke"
@@ -72,6 +76,33 @@ class SvenskaRobot {
         device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS)
     }
 
+    /** Imports the chapters "Smoke Chapter A" and "Smoke Chapter B" and returns to the containers screen. */
+    fun importSmokeVocabulary() {
+        openFileInApp("smoke-vocabulary.json", mimeType = "application/json")
+        tap("Proceed")
+        tap("Exit")
+        // The importer lives in the settings, so the deep link puts them below it on the back stack
+        assertShows("Settings")
+        navigateUp()
+        assertShows("Svensk ordbok")
+    }
+
+    /** Swipes the row of [word] in a word list towards the start, which adds it to the quiz pool. */
+    fun swipeIntoQuizPool(word: String) {
+        val row = assertShows(word).visibleBounds
+        // Starts away from the screen edge, an edge swipe would be the system back gesture
+        val width = device.displayWidth
+        device.swipe(width * 9 / 10, row.centerY(), width / 10, row.centerY(), SWIPE_STEPS)
+        assertShowsDescription("Waiting in the quiz pool")
+    }
+
+    /** Types into the text field that has the focus, e.g. the answer field of the quiz. */
+    fun typeAnswer(answer: String) {
+        checkNotNull(device.wait(Until.findObject(By.focused(true).clazz(EditText::class.java)), UI_TIMEOUT_MS)) {
+            "Expected a focused text field, but none appeared within ${UI_TIMEOUT_MS}ms"
+        }.text = answer
+    }
+
     fun launch() {
         val context = instrumentation.context
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP_PACKAGE)) {
@@ -89,11 +120,18 @@ class SvenskaRobot {
         assertShows(text).click()
     }
 
+    /** For elements without text, like icon buttons: finds them by their content description. */
+    fun assertShowsDescription(description: String): UiObject2 = checkNotNull(
+        device.wait(Until.findObject(By.desc(description)), UI_TIMEOUT_MS),
+    ) { "Expected an element described as \"$description\", but it did not appear within ${UI_TIMEOUT_MS}ms" }
+
+    fun tapDescription(description: String) {
+        assertShowsDescription(description).click()
+    }
+
     /** Taps the back arrow of the top bar. */
     fun navigateUp() {
-        checkNotNull(device.wait(Until.findObject(By.desc("Navigate up")), UI_TIMEOUT_MS)) {
-            "Expected a \"Navigate up\" button on screen, but it did not appear within ${UI_TIMEOUT_MS}ms"
-        }.click()
+        tapDescription("Navigate up")
     }
 
     fun assertGone(text: String) {

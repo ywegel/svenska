@@ -64,4 +64,32 @@ class SmokeTest {
         robot.assertShows("Smoke Chapter A")
         robot.assertShows("Smoke Chapter B")
     }
+
+    @Test
+    fun wordSwipedIntoThePoolIsLearnedInTheNewQuiz() {
+        // Given
+        robot.clearDataAndSkipToContainers()
+        robot.importSmokeVocabulary()
+        robot.tap("Smoke Chapter A")
+        robot.swipeIntoQuizPool("snygg")
+        robot.navigateUp()
+
+        // When
+        robot.tapDescription("Start the new quiz")
+        robot.assertShows("1 waiting · 0 active")
+        robot.tap("Start")
+        robot.assertShows("snygg")
+        robot.tap("Got it")
+        robot.assertShows("SV → DE")
+        robot.typeAnswer("pretty")
+        robot.tap("Check")
+        robot.assertShows("Good")
+        robot.tap("Next")
+        robot.assertShows("All done")
+        robot.tap("Done")
+
+        // Then
+        robot.assertShows("All done for today")
+        robot.assertShows("0 waiting · 1 active")
+    }
 }
