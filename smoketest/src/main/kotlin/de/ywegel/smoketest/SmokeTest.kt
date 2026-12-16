@@ -113,4 +113,32 @@ class SmokeTest {
         robot.assertShows("vacker")
         robot.assertGone("snygg")
     }
+
+    @Test
+    fun licensesOpenFromTheSettings() {
+        // Given
+        robot.clearDataAndSkipToContainers()
+        robot.tapDescription("Open settings")
+        robot.assertShows("Settings")
+
+        // When
+        robot.scrollTo("Licenses").click()
+
+        // Then
+        robot.assertShows("AboutLibraries Core Library")
+    }
+
+    @Test
+    fun privacySettingsOpenFromTheSettings() {
+        // Given
+        robot.clearDataAndSkipToContainers()
+        robot.tapDescription("Open settings")
+        robot.assertShows("Settings")
+
+        // When
+        robot.scrollTo("Privacy").click()
+
+        // Then
+        robot.assertShows("Send diagnostics")
+    }
 }

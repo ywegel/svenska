@@ -5,6 +5,7 @@ import android.widget.EditText
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -130,6 +131,22 @@ class SvenskaRobot {
     fun assertShows(text: String): UiObject2 = checkNotNull(
         device.wait(Until.findObject(By.text(text)), UI_TIMEOUT_MS),
     ) { "Expected \"$text\" on screen, but it did not appear within ${UI_TIMEOUT_MS}ms" }
+
+    /**
+     * Like [assertShows], but scrolls down the scrollable content until [text] shows. For long screens like
+     * the settings, whose lower entries are off screen on small devices.
+     */
+    fun scrollTo(text: String): UiObject2 {
+        // A screen transition still shows the previous screen's scrollable content, which goes stale
+        device.waitForIdle()
+        device.findObject(By.text(text))?.let { return it }
+        val scrollable = checkNotNull(device.wait(Until.findObject(By.scrollable(true)), UI_TIMEOUT_MS)) {
+            "Expected \"$text\" or scrollable content on screen, but neither appeared within ${UI_TIMEOUT_MS}ms"
+        }
+        return checkNotNull(scrollable.scrollUntil(Direction.DOWN, Until.findObject(By.text(text)))) {
+            "Expected \"$text\" on screen, but it did not appear when scrolling down"
+        }
+    }
 
     fun tap(text: String) {
         assertShows(text).click()
