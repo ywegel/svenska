@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lets the test see the app under test, to launch it (package visibility, API 30+) -->
+    <queries>
+        <package android:name="de.ywegel.svenska" />
+    </queries>
+
     <application>
         <!-- Shares the smoke test's import file with the app under test via a content:// URI -->
         <provider
