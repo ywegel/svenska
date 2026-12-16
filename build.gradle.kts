@@ -15,6 +15,7 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.android.library) apply false
 }
 
 // Lint setup shared by every module, so new modules get ktlint and detekt without extra configuration.
