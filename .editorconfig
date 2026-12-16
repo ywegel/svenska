@@ -19,7 +19,7 @@ ktlint_function_signature_wrapping_rule_always_with_minimum_parameters = 3
 ktlint_standard_discouraged-comment-location = disabled
 
 # Prevent the detekt baseline from being formatted, as that breaks detekt
-[config/detekt/detekt-baseline.xml]
+[config/detekt/detekt-baseline-*.xml]
 indent_style = unset
 insert_final_newline = unset
 trim_trailing_whitespace = unset
