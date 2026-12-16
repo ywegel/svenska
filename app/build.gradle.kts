@@ -46,16 +46,18 @@ val releaseSentryDsn: String? = LocalPropertiesManager
 
 android {
     namespace = "de.ywegel.svenska"
-    compileSdk = 37
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "de.ywegel.svenska"
-        minSdk = 24
-        targetSdk = 36
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = libs.versions.app.version.code.get().toInt()
         versionName = libs.versions.app.version.name.get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // TODO: Remove once the new quiz is finished and its entry is shown to everyone
+        buildConfigField("boolean", "SHOW_NEW_QUIZ_ENTRY", "false")
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -75,6 +77,7 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             manifestPlaceholders["sentryDsn"] = ""
+            buildConfigField("boolean", "SHOW_NEW_QUIZ_ENTRY", "true")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -102,13 +105,21 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             manifestPlaceholders["sentryDsn"] = ""
         }
+        create("smoke") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            manifestPlaceholders["sentryDsn"] = ""
+            // The only code difference to release: lets the smoke test reach the unreleased new quiz
+            buildConfigField("boolean", "SHOW_NEW_QUIZ_ENTRY", "true")
+        }
     }
     sourceSets {
         getByName("androidTest").assets.directories += "$projectDir/schemas"
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.java.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.java.get())
     }
     buildFeatures {
         compose = true
@@ -238,7 +249,7 @@ dependencies {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+        jvmTarget.set(JvmTarget.fromTarget(libs.versions.java.get()))
     }
 }
 
@@ -276,7 +287,7 @@ kover {
 sentry {
     org.set("ywegel")
     projectName.set("svenska")
-    ignoredBuildTypes.set(listOf("debug"))
+    ignoredBuildTypes.set(listOf("debug", "smoke"))
 
     includeSourceContext = true
     includeNativeSources = true

@@ -1,0 +1,66 @@
+name: SmokeTest
+
+# Installs the minified, release-like `smoke` build on an emulator and clicks through the main
+# features, see the :smoketest module. Called by the pull request and the release workflow.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions: { }
+
+env:
+  # Read access for the FsrsKt fork on GitHub Packages, see settings.gradle.kts.
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  smoke-test:
+    name: Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx4g
+
+    permissions:
+      contents: read # for clone
+      packages: read # for the FsrsKt package
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 22
+        uses: actions/setup-java@v6
+        with:
+          java-version: '22'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable KVM for Linux runners
+        if: runner.os == 'Linux'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The runner executes every script line on its own, so the logcat dump and the exit code
+      # have to share the line with the test run to keep the log of a failed run.
+      - name: Set up Android Emulator and Run Smoke Test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          script: ./gradlew :smoketest:connectedSmokeAndroidTest --build-cache --parallel --max-workers=2; status=$?; adb logcat -d -b all -v threadtime > smoke-logcat.txt; exit $status
+
+      - name: Upload Smoke Test Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test-report
+          path: |
+            smoketest/build/reports/androidTests/connected/
+            smoketest/build/outputs/androidTest-results/connected/
+            smoke-logcat.txt
+          retention-days: 7

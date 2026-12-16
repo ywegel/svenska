@@ -31,3 +31,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Svenska"
 include(":app")
+include(":smoketest")

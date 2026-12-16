@@ -15,7 +15,17 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
+  # Only releases a build that survives the smoke test. Tests the `smoke` build of the same commit,
+  # it shares the R8 setup with the release build and only differs in signing.
+  smoke_test:
+    name: Smoke Test (release build)
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/SmokeTest.yml
+
   build:
+    needs: [ smoke_test ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
