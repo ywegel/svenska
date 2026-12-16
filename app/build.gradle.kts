@@ -1,10 +1,8 @@
 @file:OptIn(ExperimentalRoborazziApi::class)
 
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import io.gitlab.arturbosch.detekt.Detekt
 import io.sentry.android.gradle.instrumentation.logcat.LogcatLevel
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 import java.util.Properties
 
 plugins {
@@ -15,8 +13,6 @@ plugins {
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.about.libraries.android)
     alias(libs.plugins.junit5)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.detekt)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.sentry.io)
@@ -256,31 +252,6 @@ room {
 
 hilt {
     enableAggregatingTask = true
-}
-
-ktlint {
-    android = true
-    ignoreFailures = false
-    version = "1.0.1"
-    reporters {
-        reporter(ReporterType.CHECKSTYLE)
-        reporter(ReporterType.PLAIN)
-        reporter(ReporterType.HTML)
-    }
-}
-
-tasks.withType<Detekt>().configureEach {
-    reports {
-        xml.required.set(true)
-        md.required.set(true)
-    }
-}
-
-detekt {
-    toolVersion = "1.23.8"
-    config.setFrom(files("${rootProject.projectDir}/config/detekt/detekt.yml"))
-    baseline = file("${rootProject.projectDir}/config/detekt/detekt-baseline.xml")
-    buildUponDefaultConfig = true
 }
 
 kover {
