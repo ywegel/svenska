@@ -92,4 +92,25 @@ class SmokeTest {
         robot.assertShows("All done for today")
         robot.assertShows("0 waiting · 1 active")
     }
+
+    @Test
+    fun wordEditedFromTheWordListIsSavedThere() {
+        // Given
+        robot.clearDataAndSkipToContainers()
+        robot.importSmokeVocabulary()
+        robot.tap("Smoke Chapter A")
+
+        // When
+        robot.tap("snygg")
+        robot.tap("Edit")
+        robot.assertShows("Editing snygg")
+        robot.replaceText("snygg", "vacker")
+        robot.hideKeyboard()
+        robot.tapDescription("Save Vocabulary")
+
+        // Then
+        robot.assertShows("Smoke Chapter A")
+        robot.assertShows("vacker")
+        robot.assertGone("snygg")
+    }
 }

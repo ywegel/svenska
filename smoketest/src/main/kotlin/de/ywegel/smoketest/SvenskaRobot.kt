@@ -103,6 +103,21 @@ class SvenskaRobot {
         }.text = answer
     }
 
+    /** Replaces the whole content of the text field that currently shows [currentText]. */
+    fun replaceText(currentText: String, newText: String) {
+        checkNotNull(device.wait(Until.findObject(By.text(currentText).clazz(EditText::class.java)), UI_TIMEOUT_MS)) {
+            "Expected a text field with \"$currentText\", but none appeared within ${UI_TIMEOUT_MS}ms"
+        }.text = newText
+    }
+
+    /** The keyboard can cover buttons at the bottom, e.g. floating action buttons. */
+    fun hideKeyboard() {
+        // Pressing back without a keyboard would leave the screen instead
+        if ("mInputShown=true" in device.executeShellCommand("dumpsys input_method")) {
+            device.pressBack()
+        }
+    }
+
     fun launch() {
         val context = instrumentation.context
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP_PACKAGE)) {
