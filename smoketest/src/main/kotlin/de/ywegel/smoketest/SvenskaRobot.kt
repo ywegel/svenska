@@ -73,8 +73,7 @@ class SvenskaRobot {
                     Intent.FLAG_ACTIVITY_CLEAR_TASK or
                     Intent.FLAG_GRANT_READ_URI_PERMISSION,
             )
-        context.startActivity(intent)
-        device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS)
+        startAndAwaitApp(intent)
     }
 
     /** Imports the chapters "Smoke Chapter A" and "Smoke Chapter B" and returns to the containers screen. */
@@ -124,8 +123,15 @@ class SvenskaRobot {
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(APP_PACKAGE)) {
             "$APP_PACKAGE is not installed"
         }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        context.startActivity(intent)
-        device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS)
+        startAndAwaitApp(intent)
+    }
+
+    private fun startAndAwaitApp(intent: Intent) {
+        instrumentation.context.startActivity(intent)
+        assertTrue(
+            "Expected $APP_PACKAGE to show a window, but it did not start within ${LAUNCH_TIMEOUT_MS}ms",
+            device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS),
+        )
     }
 
     fun assertShows(text: String): UiObject2 = checkNotNull(

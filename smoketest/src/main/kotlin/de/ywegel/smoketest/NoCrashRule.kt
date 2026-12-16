@@ -17,12 +17,17 @@ class NoCrashRule : TestRule {
     override fun apply(base: Statement, description: Description): Statement = object : Statement() {
         override fun evaluate() {
             device.executeShellCommand("logcat -b crash -b system -c")
-            base.evaluate()
-            assertNoCrashOrAnr()
+            try {
+                base.evaluate()
+            } catch (stepFailure: Throwable) {
+                crashReport()?.let { throw AssertionError(it, stepFailure) }
+                throw stepFailure
+            }
+            crashReport()?.let(::fail)
         }
     }
 
-    private fun assertNoCrashOrAnr() {
+    private fun crashReport(): String? {
         val crashes = device.executeShellCommand("logcat -d -b crash")
             .lineSequence()
             .filter { APP_PACKAGE in it }
@@ -32,12 +37,9 @@ class NoCrashRule : TestRule {
             .filter { "ANR in $APP_PACKAGE" in it }
             .toList()
 
-        if (crashes.isNotEmpty() || anrs.isNotEmpty()) {
-            fail(
-                "The app crashed or stopped responding:\n" +
-                    (crashes + anrs).joinToString("\n") +
-                    "\n\nFull crash log:\n" + device.executeShellCommand("logcat -d -b crash"),
-            )
-        }
+        if (crashes.isEmpty() && anrs.isEmpty()) return null
+        return "The app crashed or stopped responding:\n" +
+            (crashes + anrs).joinToString("\n") +
+            "\n\nFull crash log:\n" + device.executeShellCommand("logcat -d -b crash")
     }
 }
