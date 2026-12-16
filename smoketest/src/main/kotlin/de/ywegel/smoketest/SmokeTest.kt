@@ -44,4 +44,24 @@ class SmokeTest {
         robot.assertGone("Send diagnostics?")
         robot.assertShows("Svensk ordbok")
     }
+
+    @Test
+    fun vocabularyFileOpenedFromAnotherAppIsImportedAsNewContainers() {
+        // Given
+        robot.clearDataAndSkipToContainers()
+
+        // When
+        robot.openFileInApp("smoke-vocabulary.json", mimeType = "application/json")
+        robot.assertShows("Found 8 words in 2 chapters.")
+        robot.tap("Proceed")
+        robot.assertShows("8 words imported!")
+        robot.tap("Exit")
+        // The importer lives in the settings, so the deep link puts them below it on the back stack
+        robot.assertShows("Settings")
+        robot.navigateUp()
+
+        // Then
+        robot.assertShows("Smoke Chapter A")
+        robot.assertShows("Smoke Chapter B")
+    }
 }
