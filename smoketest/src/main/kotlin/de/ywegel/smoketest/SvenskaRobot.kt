@@ -152,6 +152,19 @@ class SvenskaRobot {
         assertShows(text).click()
     }
 
+    /**
+     * Taps the icon button above the [label], for buttons whose icon has no content description and
+     * whose label is not clickable itself, like the bonus buttons on the containers screen.
+     */
+    fun tapIconAbove(label: String) {
+        val labelBounds = assertShows(label).visibleBounds
+        val button = device.findObjects(By.clickable(true))
+            .filter { it.visibleBounds.bottom <= labelBounds.top }
+            .filter { it.visibleBounds.centerX() in labelBounds.left..labelBounds.right }
+            .maxByOrNull { it.visibleBounds.bottom }
+        checkNotNull(button) { "Expected a clickable icon above \"$label\", but there is none" }.click()
+    }
+
     /** For elements without text, like icon buttons: finds them by their content description. */
     fun assertShowsDescription(description: String): UiObject2 = checkNotNull(
         device.wait(Until.findObject(By.desc(description)), UI_TIMEOUT_MS),
