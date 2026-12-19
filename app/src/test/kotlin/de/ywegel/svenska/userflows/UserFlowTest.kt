@@ -17,6 +17,7 @@ import de.ywegel.svenska.data.model.VocabularyContainer
 import de.ywegel.svenska.data.model.WordGroup
 import de.ywegel.svenska.data.model.quiz.QuizTranslationDirection
 import de.ywegel.svenska.data.model.vocabulary
+import de.ywegel.svenska.di.ApplicationScope
 import de.ywegel.svenska.domain.quiz.FORMS_UNLOCK_STREAK
 import de.ywegel.svenska.navigation.AppNavigation
 import de.ywegel.svenska.ui.theme.SvenskaTheme
@@ -30,10 +31,12 @@ import de.ywegel.svenska.userflows.robots.SettingsRobot
 import de.ywegel.svenska.userflows.robots.VocabularyDetailRobot
 import de.ywegel.svenska.userflows.robots.WordGroupsRobot
 import de.ywegel.svenska.userflows.robots.WordImporterRobot
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -52,7 +55,16 @@ abstract class UserFlowTest {
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
+    // Outside of the compose rule, because leaving the quiz by closing the activity still saves reviews
     @get:Rule(order = 1)
+    val closeDatabaseRule = object : ExternalResource() {
+        override fun after() {
+            awaitBackgroundSaves()
+            database.close()
+        }
+    }
+
+    @get:Rule(order = 2)
     val composeRule = createAndroidComposeRule<HiltTestActivity>()
 
     @Inject
@@ -64,14 +76,17 @@ abstract class UserFlowTest {
     @Inject
     lateinit var database: VocabularyDatabase
 
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
+
     @Before
     fun injectDependencies() {
         hiltRule.inject()
     }
 
-    @After
-    fun closeDatabase() {
-        database.close()
+    private fun awaitBackgroundSaves() = runBlocking {
+        applicationScope.coroutineContext.job.children.forEach { it.join() }
     }
 
     // Bypasses MainActivity, so onboarding and the consent sheet never show up
