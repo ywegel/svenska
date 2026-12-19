@@ -31,7 +31,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -204,7 +203,11 @@ private fun ContainerFabs(
         verticalArrangement = Arrangement.spacedBy(Spacings.m),
     ) {
         if (SHOW_NEW_QUIZ_ENTRY) {
-            SmallFloatingActionButton(onClick = onNewQuizClicked) {
+            FloatingActionButton(
+                onClick = onNewQuizClicked,
+                containerColor = SvenskaTheme.colors.tertiary,
+                contentColor = SvenskaTheme.colors.onTertiary,
+            ) {
                 Icon(SvenskaIcons.Quiz, stringResource(R.string.reworkedQuiz_entry))
             }
         }
