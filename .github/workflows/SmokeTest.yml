@@ -45,6 +45,8 @@ jobs:
 
       # The runner executes every script line on its own, so the logcat dump and the exit code
       # have to share the line with the test run to keep the log of a failed run.
+      # Error dialogs of other apps (e.g. an ANR of the launcher after booting) would cover the app
+      # for the whole run. They have to be hidden first, before the slow Gradle build starts.
       - name: Set up Android Emulator and Run Smoke Test
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -52,7 +54,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: Nexus 6
-          script: ./gradlew :smoketest:connectedSmokeAndroidTest --build-cache --parallel --max-workers=2; status=$?; adb logcat -d -b all -v threadtime > smoke-logcat.txt; exit $status
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            ./gradlew :smoketest:connectedSmokeAndroidTest --build-cache --parallel --max-workers=2; status=$?; adb logcat -d -b all -v threadtime > smoke-logcat.txt; exit $status
 
       - name: Upload Smoke Test Report
         if: always()
