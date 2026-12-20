@@ -1,0 +1,36 @@
+name: DependencySubmission
+
+# Only runs on main. Replaces GitHub's automatic submission, which ran on every branch.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: { }
+
+env:
+  # Read access for the FsrsKt fork on GitHub Packages, see settings.gradle.kts.
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  dependency-submission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: write # for submitting the dependency graph
+      packages: read # for the FsrsKt package
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up build
+        uses: ./.github/actions/setup-build
+
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@v6
+        with:
+          cache-read-only: true
+          dependency-graph: generate-and-submit

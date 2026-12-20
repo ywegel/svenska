@@ -1,0 +1,28 @@
+name: Set up build
+description: Sets up the JDK and Gradle with the cache written on main.
+
+inputs:
+  cache-read-only:
+    description: Set to 'false' to also save the Gradle cache. Only StoreScreenshot on main should do that.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-read-only: ${{ inputs.cache-read-only }}
+
+    # Loads the plugins, retried because of rate limits
+    - name: Load plugins
+      if: github.event.pull_request.user.login == 'dependabot[bot]'
+      shell: bash
+      run: ./gradlew help || (sleep 20 && ./gradlew help) || (sleep 40 && ./gradlew help)
