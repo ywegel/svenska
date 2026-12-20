@@ -15,6 +15,7 @@ import java.io.File
 const val APP_PACKAGE = "de.ywegel.svenska"
 
 private const val LAUNCH_TIMEOUT_MS = 15_000L
+private const val FIRST_LAUNCH_TIMEOUT_MS = 5_000L
 private const val UI_TIMEOUT_MS = 5_000L
 
 /** About 5ms each, a quick but not flung swipe. */
@@ -126,13 +127,23 @@ class SvenskaRobot {
         startAndAwaitApp(intent)
     }
 
+    /**
+     * Starts the app a second time if no window shows up: "pm clear" returns before the system is done
+     * stopping the app, so a late force-stop can remove the activity that was just started.
+     */
     private fun startAndAwaitApp(intent: Intent) {
         instrumentation.context.startActivity(intent)
+        if (appShowsWindowWithin(FIRST_LAUNCH_TIMEOUT_MS)) return
+
+        instrumentation.context.startActivity(intent)
         assertTrue(
-            "Expected $APP_PACKAGE to show a window, but it did not start within ${LAUNCH_TIMEOUT_MS}ms",
-            device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), LAUNCH_TIMEOUT_MS),
+            "Expected $APP_PACKAGE to show a window, but it did not, even after starting it a second time",
+            appShowsWindowWithin(LAUNCH_TIMEOUT_MS),
         )
     }
+
+    private fun appShowsWindowWithin(timeoutMs: Long): Boolean =
+        device.wait(Until.hasObject(By.pkg(APP_PACKAGE).depth(0)), timeoutMs)
 
     fun assertShows(text: String): UiObject2 = checkNotNull(
         device.wait(Until.findObject(By.text(text)), UI_TIMEOUT_MS),
