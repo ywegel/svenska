@@ -27,14 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up JDK 22
-        uses: actions/setup-java@v6
-        with:
-          java-version: '22'
-          distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up build
+        uses: ./.github/actions/setup-build
 
       # Built before the emulator starts, so they don't compete for the CPU. `lint` already covers lintVital.
       - name: Build Smoke Test APKs
