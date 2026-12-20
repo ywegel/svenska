@@ -61,7 +61,6 @@ import com.ramcosta.composedestinations.generated.destinations.SwedishNumbersScr
 import com.ramcosta.composedestinations.generated.destinations.WordGroupQuizScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WordGroupsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import de.ywegel.svenska.BuildConfig
 import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.GeneratorConstants
 import de.ywegel.svenska.data.model.VocabularyContainer
@@ -188,9 +187,6 @@ private fun ContainerScreen(
     }
 }
 
-// TODO: Temporary entry to the new quiz, only in debug and smoke builds until it is finished
-private val SHOW_NEW_QUIZ_ENTRY = BuildConfig.SHOW_NEW_QUIZ_ENTRY
-
 @Composable
 private fun ContainerFabs(
     onAddEditContainer: (String, Int?) -> Unit,
@@ -202,14 +198,12 @@ private fun ContainerFabs(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacings.m),
     ) {
-        if (SHOW_NEW_QUIZ_ENTRY) {
-            FloatingActionButton(
-                onClick = onNewQuizClicked,
-                containerColor = SvenskaTheme.colors.tertiary,
-                contentColor = SvenskaTheme.colors.onTertiary,
-            ) {
-                Icon(SvenskaIcons.Quiz, stringResource(R.string.reworkedQuiz_entry))
-            }
+        FloatingActionButton(
+            onClick = onNewQuizClicked,
+            containerColor = SvenskaTheme.colors.tertiary,
+            contentColor = SvenskaTheme.colors.onTertiary,
+        ) {
+            Icon(SvenskaIcons.Quiz, stringResource(R.string.reworkedQuiz_entry))
         }
         AddContainerButtonWithTextDialog(onConfirm = onAddEditContainer, existingContainerId = null) { onClick ->
             FloatingActionButton(onClick) {

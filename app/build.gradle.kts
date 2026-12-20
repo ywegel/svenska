@@ -56,8 +56,6 @@ android {
         versionName = libs.versions.app.version.name.get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // TODO: Remove once the new quiz is finished and its entry is shown to everyone
-        buildConfigField("boolean", "SHOW_NEW_QUIZ_ENTRY", "false")
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -77,7 +75,6 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             manifestPlaceholders["sentryDsn"] = ""
-            buildConfigField("boolean", "SHOW_NEW_QUIZ_ENTRY", "true")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -110,8 +107,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
             manifestPlaceholders["sentryDsn"] = ""
-            // The only code difference to release: lets the smoke test reach the unreleased new quiz
-            buildConfigField("boolean", "SHOW_NEW_QUIZ_ENTRY", "true")
         }
     }
     sourceSets {
