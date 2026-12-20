@@ -21,7 +21,7 @@ fun stringWithHighlightSeparators(
                 } else {
                     addStyle(
                         style,
-                        markStart!!,
+                        markStart,
                         index - marksFound,
                     )
                     markStart = null

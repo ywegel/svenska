@@ -9,7 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,8 +30,9 @@ fun FixedModalBottomSheet(
         onDismissRequest = { /* Modal should not be hideable */ },
         dragHandle = null,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false), // Modal should not be hideable
-        sheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = true,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             confirmValueChange = {
                 // Modal should not be hideable
                 it != SheetValue.Hidden

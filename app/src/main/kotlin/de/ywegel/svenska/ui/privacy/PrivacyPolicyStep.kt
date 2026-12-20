@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -99,7 +100,7 @@ private fun ReadPolicyLink(onClick: () -> Unit) {
         )
         HorizontalSpacerXXS()
         Icon(
-            imageVector = SvenskaIcons.OpenInNew,
+            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
             contentDescription = null,
             tint = SvenskaTheme.colors.primary,
             modifier = Modifier.size(Spacings.m),

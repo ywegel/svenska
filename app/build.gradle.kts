@@ -46,7 +46,11 @@ val releaseSentryDsn: String? = LocalPropertiesManager
 
 android {
     namespace = "de.ywegel.svenska"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "de.ywegel.svenska"

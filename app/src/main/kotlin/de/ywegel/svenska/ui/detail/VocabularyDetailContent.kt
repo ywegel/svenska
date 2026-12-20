@@ -21,10 +21,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,10 +60,6 @@ internal fun VocabularyDetailContent(
     isFavorite: Boolean,
     showContainerInformation: Boolean = false,
     container: VocabularyContainer?,
-    sheetState: SheetState = rememberStandardBottomSheetState(
-        initialValue = SheetValue.Expanded,
-        skipHiddenState = false,
-    ),
     onDismiss: () -> Unit,
     onEditClick: (Vocabulary) -> Unit,
     onFavoriteChange: (Boolean) -> Unit,
@@ -72,7 +67,10 @@ internal fun VocabularyDetailContent(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
     ) {
         Column(
             modifier = Modifier
@@ -299,10 +297,6 @@ private fun VocabularyDetailScreenPreview(
             onDismiss = {},
             onEditClick = {},
             onFavoriteChange = {},
-            sheetState = rememberStandardBottomSheetState(
-                initialValue = SheetValue.Expanded,
-                skipHiddenState = true,
-            ),
             navigateToWordGroupScreen = {},
         )
     }
