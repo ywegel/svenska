@@ -1,6 +1,6 @@
 name: DependencySubmission
 
-# Replaces GitHub's automatic dependency submission, which also runs on every branch.
+# Only runs on main. Replaces GitHub's automatic submission, which ran on every branch.
 on:
   push:
     branches:
