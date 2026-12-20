@@ -20,9 +20,3 @@ runs:
       uses: gradle/actions/setup-gradle@v6
       with:
         cache-read-only: ${{ inputs.cache-read-only }}
-
-    # Loads the plugins, retried because of rate limits
-    - name: Load plugins
-      if: github.event.pull_request.user.login == 'dependabot[bot]'
-      shell: bash
-      run: ./gradlew help || (sleep 20 && ./gradlew help) || (sleep 40 && ./gradlew help)
