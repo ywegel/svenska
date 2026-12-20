@@ -188,6 +188,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Built before the emulator starts, so they don't compete for the CPU
+      - name: Build Instrumentation Test APKs
+        run: ./gradlew assembleDebug assembleDebugAndroidTest --build-cache --parallel --max-workers=2
+
       - name: Enable KVM for Linux runners
         if: runner.os == 'Linux'
         run: |
@@ -199,7 +203,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: aosp_atd
           arch: x86_64
           profile: Nexus 6
           script: ./gradlew connectedDebugAndroidTest --build-cache --parallel --max-workers=2
