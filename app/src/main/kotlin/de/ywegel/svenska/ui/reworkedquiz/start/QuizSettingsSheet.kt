@@ -5,14 +5,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,7 +48,13 @@ data class NewCardLimits(val newPerDay: Int, val backlogLimit: Int)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuizSettingsSheet(limits: NewCardLimits, onLimitsChange: (NewCardLimits) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+    ) {
         QuizSettingsContent(limits = limits, onLimitsChange = onLimitsChange, onDone = onDismiss)
     }
 }
@@ -50,7 +62,9 @@ fun QuizSettingsSheet(limits: NewCardLimits, onLimitsChange: (NewCardLimits) -> 
 @Composable
 private fun QuizSettingsContent(limits: NewCardLimits, onLimitsChange: (NewCardLimits) -> Unit, onDone: () -> Unit) {
     Column(
-        modifier = Modifier.padding(start = Spacings.xl, end = Spacings.xl, bottom = Spacings.xl),
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = Spacings.xl, end = Spacings.xl, bottom = Spacings.xl),
         verticalArrangement = Arrangement.spacedBy(Spacings.l),
     ) {
         Text(stringResource(R.string.reworkedQuiz_settings_title), style = SvenskaTheme.typography.titleLarge)
@@ -87,18 +101,32 @@ private fun LimitSlider(
     step: Int,
     onValueChange: (Int) -> Unit,
 ) {
+    val sliderState = rememberSliderState(
+        value = value.toFloat(),
+        steps = (range.last - range.first) / step - 1,
+        trackRange = range.first.toFloat()..range.last.toFloat(),
+    )
+
+    LaunchedEffect(value) {
+        if (!sliderState.isDragging && sliderState.value.roundToInt() != value) {
+            sliderState.value = value.toFloat()
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(Spacings.xxs)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f), style = SvenskaTheme.typography.bodyLarge)
-            Text(value.toString(), style = SvenskaTheme.typography.titleMedium, color = SvenskaTheme.colors.primary)
+            Text(
+                text = sliderState.value.roundToInt().toString(),
+                style = SvenskaTheme.typography.titleMedium,
+                color = SvenskaTheme.colors.primary,
+            )
         }
         Slider(
-            value = value.toFloat(),
-            onValueChange = { onValueChange(it.roundToInt()) },
+            state = sliderState,
+            onValueChange = { sliderState.value = it },
             modifier = Modifier.semantics { contentDescription = label },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            // Slider counts the stops between both ends
-            steps = (range.last - range.first) / step - 1,
+            onValueChangeFinished = { onValueChange(sliderState.value.roundToInt()) },
             // With up to 30 stops, the tick marks would only be noise. The number above shows the value.
             colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
         )

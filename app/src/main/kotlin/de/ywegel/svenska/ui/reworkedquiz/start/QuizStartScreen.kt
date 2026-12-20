@@ -358,13 +358,14 @@ private fun PoolCardRow(
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
-        headlineContent = { Text(headline) },
         modifier = Modifier.clip(SvenskaTheme.shapes.extraSmall).then(modifier),
         supportingContent = { Text(supporting) },
         leadingContent = { Icon(icon, contentDescription = null) },
         trailingContent = trailingContent,
         colors = colors,
-    )
+    ) {
+        Text(headline)
+    }
 }
 
 @Composable

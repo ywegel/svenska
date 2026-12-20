@@ -97,15 +97,14 @@ private fun SummaryHeadline(cardCount: Int, minutes: Int) {
 private fun TomorrowCard(dueCount: Int, newPerDay: Int) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
-            headlineContent = {
-                Text(pluralStringResource(R.plurals.reworkedQuiz_cards_tomorrow, dueCount, dueCount))
-            },
             supportingContent = {
                 Text(pluralStringResource(R.plurals.reworkedQuiz_summary_new_tomorrow, newPerDay, newPerDay))
             },
             leadingContent = { Icon(SvenskaIcons.CalendarMonth, contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+        ) {
+            Text(pluralStringResource(R.plurals.reworkedQuiz_cards_tomorrow, dueCount, dueCount))
+        }
     }
 }
 
