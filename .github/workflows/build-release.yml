@@ -52,7 +52,7 @@ jobs:
           ./gradlew bundleRelease
 
       - name: Create Release and upload assets
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
@@ -72,7 +72,7 @@ jobs:
           echo "dist=${CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Create Sentry release
-        uses: getsentry/action-release@v3
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01 # v3.9.2
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}

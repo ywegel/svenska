@@ -22,7 +22,7 @@ class DatabaseModule {
 
     @Singleton
     @Provides
-    fun provideVocabularyDatabase(app: Application, dbCallback: VocabularyDatabase.Callback) =
+    fun provideVocabularyDatabase(app: Application, dbCallback: VocabularyDatabase.SeedDataCallback) =
         Room.databaseBuilder(app, VocabularyDatabase::class.java, "vocabulary")
             .apply { ALL_MIGRATIONS.forEach { addMigrations(it) } }
             .addCallback(dbCallback)

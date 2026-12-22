@@ -27,7 +27,7 @@ jobs:
         uses: ./.github/actions/setup-build
 
 
-      - uses: dawidd6/action-download-artifact@v28
+      - uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
         id: download-baseline
         continue-on-error: true
         with:

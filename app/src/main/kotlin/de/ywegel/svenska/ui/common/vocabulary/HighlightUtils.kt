@@ -21,29 +21,24 @@ object HighlightUtils {
      * Returns a Result with the clean word and highlight ranges, or fails with [UnbalancedHighlightsError] if '*' count is odd.
      */
     fun parseHighlights(input: String): Result<Pair<String, List<Pair<Int, Int>>>> {
-        var starCount = 0
         val highlightRanges = mutableListOf<Pair<Int, Int>>()
         val cleanWord = StringBuilder(input.length)
         var startIndex: Int? = null
 
-        input.forEachIndexed { index, char ->
-            if (char == '*') {
-                starCount++
-                if (starCount % 2 == 1) { // Start of a highlight
-                    startIndex = cleanWord.length
-                } else { // End of a highlight
-                    startIndex?.let { start ->
-                        highlightRanges.add(start to cleanWord.length)
-                    }
+        for (char in input) {
+            val start = startIndex
+            when {
+                char != '*' -> cleanWord.append(char)
+                start == null -> startIndex = cleanWord.length // Start of a highlight
+                else -> { // End of a highlight
+                    highlightRanges.add(start to cleanWord.length)
                     startIndex = null
                 }
-            } else {
-                cleanWord.append(char)
             }
         }
 
-        if (starCount % 2 != 0 || startIndex != null) {
-            return Result.failure(UnbalancedHighlightsError(starCount))
+        if (startIndex != null) {
+            return Result.failure(UnbalancedHighlightsError(starCount = input.count { it == '*' }))
         }
 
         return Result.success(cleanWord.toString() to highlightRanges)

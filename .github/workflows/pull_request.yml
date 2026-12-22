@@ -101,7 +101,7 @@ jobs:
           retention-days: 7
 
       - name: Post coverage comment
-        uses: mi-kas/kover-report@v2
+        uses: mi-kas/kover-report@94d69bc9d417de89b808cd5fe846bca2840911bb # v2.7
         if: github.event_name == 'pull_request'
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -170,7 +170,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Set up Android Emulator and Run Tests
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: aosp_atd

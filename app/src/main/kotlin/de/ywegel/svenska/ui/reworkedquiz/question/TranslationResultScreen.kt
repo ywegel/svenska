@@ -76,7 +76,7 @@ fun TranslationResultScreen(
     snackbarHost: @Composable () -> Unit = {},
     topBar: @Composable () -> Unit,
 ) {
-    val footnote = vocabulary.resultFootnote()
+    val footnote = vocabulary.toFootnote()
 
     QuizPageLayout(
         topBar = topBar,
@@ -158,7 +158,7 @@ private sealed interface ResultFootnote {
     data object PhraseCheck : ResultFootnote
 }
 
-private fun Vocabulary.resultFootnote(): ResultFootnote? {
+private fun Vocabulary.toFootnote(): ResultFootnote? {
     if (wordGroup == WordGroup.Other) return ResultFootnote.PhraseCheck
     return listOfNotNull(form1, form2, form3).takeIf { it.isNotEmpty() }?.let { ResultFootnote.Forms(it) }
 }
