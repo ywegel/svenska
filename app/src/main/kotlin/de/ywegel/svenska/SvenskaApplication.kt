@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 @HiltAndroidApp
-class Application : Application() {
+class SvenskaApplication : Application() {
 
     @Inject
     lateinit var sentryConsentObserver: SentryConsentObserver

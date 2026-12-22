@@ -47,7 +47,7 @@ abstract class VocabularyDatabase : RoomDatabase() {
 
     abstract fun reviewDao(): ReviewDao
 
-    class Callback @Inject constructor(
+    class SeedDataCallback @Inject constructor(
         private val vocabularyRepositoryProvider: Provider<VocabularyRepository>,
         private val containerRepositoryProvider: Provider<ContainerRepository>,
         @ApplicationScope private val applicationScope: CoroutineScope,
