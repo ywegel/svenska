@@ -54,6 +54,10 @@ interface QuizPoolRepository {
     /**
      * Introduces [words] with their SV_DE card and [forms] with their shared forms card in one transaction. The new
      * cards are due at [now].
+     *
+     * @param words Queued words. A word that is no longer queued keeps its introduction.
+     * @param forms One row per shared forms card. Only this row counts as introduced, so that the card counts once
+     * towards the daily limit.
      */
     suspend fun introduce(words: List<Vocabulary>, forms: List<Vocabulary>, now: Instant)
 }

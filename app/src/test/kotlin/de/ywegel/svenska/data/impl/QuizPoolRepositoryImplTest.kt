@@ -113,7 +113,7 @@ class QuizPoolRepositoryImplTest : RobolectricTest() {
         // Given: the list still shows the word as queued, but a session has introduced it since
         val shownAsQueued = queued()
         dao.insert(shownAsQueued)
-        dao.update(shownAsQueued.introduce(now = 2_000L))
+        dao.update(shownAsQueued.copy(introducedAt = 2_000L))
 
         // When
         val removal = repository.removeFromPool(VOCABULARY_ID)
@@ -262,6 +262,20 @@ class QuizPoolRepositoryImplTest : RobolectricTest() {
         expectThat(dao.get(3)?.formsIntroducedAt).isEqualTo(TODAY)
         expectThat(reviewDao.getTranslationCard(2, QuizTranslationDirection.SV_DE)?.fsrs?.due).isEqualTo(TODAY)
         expectThat(reviewDao.getFormsCard(checkNotNull(formsWord.formsKey))).isNotNull()
+    }
+
+    @Test
+    fun `Introducing a word again keeps its first introduction`() = runTest {
+        // Given
+        val introducedWord = word(id = 2)
+        insert(introducedWord, active().copy(vocabularyId = 2, introducedAt = YESTERDAY))
+        val now = Instant.fromEpochMilliseconds(TODAY)
+
+        // When
+        repository.introduce(words = listOf(introducedWord), forms = emptyList(), now = now)
+
+        // Then
+        expectThat(dao.get(2)?.introducedAt).isEqualTo(YESTERDAY)
     }
 
     @Test
