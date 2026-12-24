@@ -9,24 +9,24 @@ import de.ywegel.svenska.data.model.VocabularyContainer
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface ContainerDao {
+abstract class ContainerDao {
     @Upsert
-    suspend fun upsertContainer(container: VocabularyContainer): Long
+    abstract suspend fun upsertContainer(container: VocabularyContainer): Long
 
     @Query("SELECT * FROM vocabularycontainer WHERE id = :containerId")
-    suspend fun getContainerById(containerId: Int): VocabularyContainer?
+    abstract suspend fun getContainerById(containerId: Int): VocabularyContainer?
 
     @Query("SELECT * FROM vocabularycontainer")
-    fun getAllContainers(): Flow<List<VocabularyContainer>>
+    abstract fun getAllContainers(): Flow<List<VocabularyContainer>>
 
     @Query("DELETE FROM vocabulary WHERE containerId = :containerId")
-    suspend fun deleteVocabularyByContainerId(containerId: Int)
+    protected abstract suspend fun deleteVocabularyByContainerId(containerId: Int)
 
     @Delete
-    suspend fun deleteContainer(container: VocabularyContainer)
+    protected abstract suspend fun deleteContainer(container: VocabularyContainer)
 
     @Transaction
-    suspend fun deleteContainerWithVocabulary(container: VocabularyContainer) {
+    open suspend fun deleteContainerWithVocabulary(container: VocabularyContainer) {
         deleteVocabularyByContainerId(container.id)
         deleteContainer(container)
     }

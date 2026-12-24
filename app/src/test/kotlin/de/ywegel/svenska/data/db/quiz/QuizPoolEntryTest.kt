@@ -37,25 +37,6 @@ class QuizPoolEntryTest {
     }
 
     @Test
-    fun `Introducing a queued word makes it active at that time`() {
-        // Given
-        val entry = queued()
-
-        // When
-        val introduced = entry.introduce(now = INTRODUCED_AT)
-
-        // Then
-        expectThat(introduced).isEqualTo(entry.copy(introducedAt = INTRODUCED_AT))
-    }
-
-    @ParameterizedTest
-    @MethodSource("introducedCases")
-    fun `An introduced word can not be introduced again`(entry: QuizPoolEntry) {
-        // When / Then
-        expectThrows<IllegalStateException> { entry.introduce(now = LATER) }
-    }
-
-    @Test
     fun `Pausing an active word keeps its progress`() {
         // Given
         val entry = active(svDeStreak = 2)
@@ -108,12 +89,6 @@ class QuizPoolEntryTest {
             argumentSet("not introduced is queued", queued(), QuizPoolStatus.QUEUED),
             argumentSet("introduced is active", active(), QuizPoolStatus.ACTIVE),
             argumentSet("introduced and paused is paused", paused(), QuizPoolStatus.PAUSED),
-        )
-
-        @JvmStatic
-        fun introducedCases(): List<Arguments> = listOf(
-            argumentSet("active", active()),
-            argumentSet("paused", paused()),
         )
     }
 }

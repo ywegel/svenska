@@ -7,7 +7,10 @@ import de.ywegel.svenska.data.db.ReviewDao
 import de.ywegel.svenska.data.db.VocabularyDao
 import de.ywegel.svenska.data.db.VocabularyDatabase
 import de.ywegel.svenska.data.db.VocabularyForms
+import de.ywegel.svenska.data.db.quiz.FormsFacetCard
+import de.ywegel.svenska.data.db.quiz.FsrsColumns
 import de.ywegel.svenska.data.db.quiz.QuizPoolEntry
+import de.ywegel.svenska.data.db.quiz.TranslationFacetCard
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.PoolCounts
 import de.ywegel.svenska.data.model.quiz.PoolRemoval
@@ -95,11 +98,18 @@ class QuizPoolRepositoryImpl @Inject constructor(
 
     override suspend fun introduce(words: List<Vocabulary>, forms: List<Vocabulary>, now: Instant) {
         if (words.isEmpty() && forms.isEmpty()) return
-        quizDao.introduce(
-            wordIds = words.map { it.id },
-            formsKeysByRow = forms.associate { it.id to checkNotNull(it.formsKey) },
-            now = now.toEpochMilliseconds(),
-        )
+        val introducedAt = now.toEpochMilliseconds()
+        val newCard = FsrsColumns.newCard(due = introducedAt)
+        database.withTransaction {
+            quizDao.markIntroduced(words.map { it.id }, introducedAt)
+            words.forEach {
+                reviewDao.insertTranslationCardIfAbsent(
+                    TranslationFacetCard(it.id, QuizTranslationDirection.SV_DE, newCard),
+                )
+            }
+            quizDao.markFormsIntroduced(forms.map { it.id }, introducedAt)
+            forms.forEach { reviewDao.insertFormsCardIfAbsent(FormsFacetCard(checkNotNull(it.formsKey), newCard)) }
+        }
     }
 
     private fun Vocabulary.toForms(): VocabularyForms {

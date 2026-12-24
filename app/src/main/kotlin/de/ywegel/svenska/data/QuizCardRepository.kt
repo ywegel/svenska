@@ -23,7 +23,8 @@ interface QuizCardRepository {
      * outcome. Does nothing if the card no longer exists, e.g. after a reset during the session.
      *
      * @param card The card from [getCard], with the FSRS state after the review.
-     * @param svDe The streak and unlock of an SV_DE review, `null` for the other facets.
+     * @param svDe The streak and unlock of an SV_DE review, `null` for the other facets, which keep the streak.
+     * An existing DE_SV card keeps its progress.
      */
     suspend fun saveReview(card: QuizCard, log: FsrsReviewLog, rawAnswer: String, svDe: SvDeOutcome?)
 }
