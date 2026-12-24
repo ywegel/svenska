@@ -102,6 +102,18 @@ class VocabularyRepositoryFake(
         }
     }
 
+    override suspend fun saveContainerWithWords(
+        container: VocabularyContainer,
+        createWords: (containerId: Int) -> List<Vocabulary>,
+        onWordSaved: (savedWords: Int) -> Unit,
+    ) {
+        val containerId = upsertContainer(container).toInt()
+        createWords(containerId).forEachIndexed { index, word ->
+            upsertVocabulary(word)
+            onWordSaved(index + 1)
+        }
+    }
+
     override suspend fun deleteContainerWithAllVocabulary(container: VocabularyContainer) {
         vocabulary.removeAll { it.containerId == container.id }
         containers.remove(container)
