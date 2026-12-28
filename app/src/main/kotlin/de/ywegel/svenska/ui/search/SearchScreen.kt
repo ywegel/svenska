@@ -5,12 +5,19 @@ package de.ywegel.svenska.ui.search
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.annotation.VisibleForTesting
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,10 +25,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +44,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
@@ -47,6 +59,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.sp
@@ -57,6 +70,7 @@ import com.ramcosta.composedestinations.generated.destinations.EditVocabularyScr
 import com.ramcosta.composedestinations.generated.destinations.WordGroupsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import de.ywegel.svenska.R
+import de.ywegel.svenska.data.model.GeneratorConstants
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.VocabularyWithPoolState
 import de.ywegel.svenska.data.model.vocabulariesWithPoolState
@@ -72,6 +86,7 @@ import de.ywegel.svenska.ui.common.vocabulary.VocabularyListCallbacksFake
 import de.ywegel.svenska.ui.theme.Spacings
 import de.ywegel.svenska.ui.theme.SvenskaIcons
 import de.ywegel.svenska.ui.theme.SvenskaTheme
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private const val TAG = "SearchScreen"
@@ -82,13 +97,17 @@ fun SearchScreen(navigator: DestinationsNavigator) {
     val viewModel = hiltViewModel<SearchViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
-    val vocabularyWithPoolStates
-        by viewModel.vocabularyWithPoolStatesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val containerId by viewModel.containerId.collectAsStateWithLifecycle()
+    val containerName by viewModel.containerName.collectAsStateWithLifecycle()
+    val vocabularyWithPoolStates by viewModel.vocabularyWithPoolStatesFlow.collectAsStateWithLifecycle()
 
     SearchScreen(
         uiState = uiState,
         vocabularyWithPoolStates = vocabularyWithPoolStates,
         currentSearchQuery = searchQuery,
+        containerId = containerId,
+        containerName = containerName,
+        onRemoveContainerFilter = viewModel::removeContainerFilter,
         onSearchChanged = viewModel::updateSearchQuery,
         onSearch = viewModel::onSearch,
         navigateUp = navigator::navigateUp,
@@ -106,6 +125,7 @@ fun SearchScreen(navigator: DestinationsNavigator) {
 }
 
 /**
+ * @param containerId the container the search is limited to, or null to search in all containers
  * @param onSearchChanged is called everytime the search input changes
  * @param onSearch is only called if the user actively clicks the keyboard search button
  */
@@ -114,6 +134,9 @@ private fun SearchScreen(
     uiState: SearchUiState,
     vocabularyWithPoolStates: List<VocabularyWithPoolState>,
     currentSearchQuery: String,
+    containerId: Int?,
+    containerName: String?,
+    onRemoveContainerFilter: () -> Unit,
     onSearchChanged: (String) -> Unit,
     onSearch: (String) -> Unit,
     navigateUp: () -> Unit,
@@ -130,6 +153,8 @@ private fun SearchScreen(
         topBar = {
             SearchToolbar(
                 currentSearchQuery = currentSearchQuery,
+                containerName = containerName,
+                onRemoveContainerFilter = onRemoveContainerFilter,
                 onSearchChanged = onSearchChanged,
                 onSearch = onSearch,
                 navigateUp = navigateUp,
@@ -142,6 +167,7 @@ private fun SearchScreen(
             vocabularyWithPoolStates = vocabularyWithPoolStates,
             uiState = uiState,
             searchQuery = currentSearchQuery,
+            containerId = containerId,
             navigateToEdit = navigateToEdit,
             navigateToWordGroupScreen = navigateToWordGroupScreen,
             onRecentSearchedClicked = onSearch,
@@ -166,6 +192,7 @@ private fun ItemList(
     vocabularyWithPoolStates: List<VocabularyWithPoolState>,
     uiState: SearchUiState,
     searchQuery: String,
+    containerId: Int?,
     vocabularyListCallbacks: VocabularyListCallbacks,
     navigateToEdit: (vocabulary: Vocabulary) -> Unit,
     navigateToWordGroupScreen: () -> Unit,
@@ -180,11 +207,16 @@ private fun ItemList(
         )
     } else {
         val outerPadding = rememberColumnScaffoldInsets(outerPadding, Spacings.xs)
+        val listState = rememberLazyListState()
+        val firstVocabularyId = vocabularyWithPoolStates.firstOrNull()?.vocabulary?.id
+
+        ScrollToTopOnChange(listState, key = containerId to firstVocabularyId)
 
         VocabularyList(
             vocabularies = vocabularyWithPoolStates,
             showContainerInformation = true,
             vocabularyDetailState = uiState.detailViewState,
+            listState = listState,
             headerItems = {
                 if (uiState.showOnlineRedirectFirst && uiState.onlineRedirectUrl != null) {
                     item {
@@ -209,6 +241,18 @@ private fun ItemList(
             navigateToEdit = navigateToEdit,
             navigateToWordGroupScreen = navigateToWordGroupScreen,
         )
+    }
+}
+
+/** Scrolls to the top when [key] changes, but keeps the position when the list is shown again. */
+@Composable
+private fun ScrollToTopOnChange(listState: LazyListState, key: Any?) {
+    val currentKey by rememberUpdatedState(key)
+
+    LaunchedEffect(listState) {
+        snapshotFlow { currentKey }
+            .drop(1)
+            .collect { listState.scrollToItem(0) }
     }
 }
 
@@ -270,6 +314,8 @@ private fun OnlineRedirectItem(onClick: () -> Unit) {
 @Composable
 private fun SearchToolbar(
     currentSearchQuery: String,
+    containerName: String?,
+    onRemoveContainerFilter: () -> Unit,
     onSearchChanged: (String) -> Unit,
     onSearch: (String) -> Unit,
     navigateUp: () -> Unit,
@@ -282,34 +328,65 @@ private fun SearchToolbar(
         focusManager.clearFocus(true)
     }
 
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = SvenskaTheme.colors.surfaceContainer),
-        title = {
-            SearchTextField(
-                currentSearchQuery = currentSearchQuery,
-                focusManager = focusManager,
-                onSearchChanged = onSearchChanged,
-                onSearch = onSearch,
+    Column(Modifier.background(SvenskaTheme.colors.surfaceContainer)) {
+        TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = SvenskaTheme.colors.surfaceContainer),
+            title = {
+                SearchTextField(
+                    currentSearchQuery = currentSearchQuery,
+                    focusManager = focusManager,
+                    onSearchChanged = onSearchChanged,
+                    onSearch = onSearch,
+                )
+            },
+            navigationIcon = {
+                NavigationIconButton(
+                    onNavigateUp = {
+                        // Clear user input and navigate up on second click
+                        if (currentSearchQuery.isNotBlank()) {
+                            onSearchChanged("")
+                            focusManager.clearFocus(true)
+                        } else {
+                            navigateUp()
+                        }
+                    },
+                    navigationIcon = Icons.AutoMirrored.Default.ArrowBack,
+                )
+            },
+            actions = {
+                if (currentSearchQuery.isNotBlank()) {
+                    IconButton(SvenskaIcons.Close, null) { onSearchChanged("") }
+                }
+            },
+        )
+        containerName?.let {
+            ContainerFilterChip(
+                containerName = it,
+                onRemove = onRemoveContainerFilter,
+                modifier = Modifier
+                    .windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = Spacings.s),
             )
+        }
+    }
+}
+
+@Composable
+private fun ContainerFilterChip(containerName: String, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+    InputChip(
+        selected = true,
+        onClick = onRemove,
+        label = { Text(containerName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        modifier = modifier,
+        leadingIcon = {
+            Icon(SvenskaIcons.Folder, null, Modifier.size(InputChipDefaults.IconSize))
         },
-        navigationIcon = {
-            NavigationIconButton(
-                onNavigateUp = {
-                    // Clear user input and navigate up on second click
-                    if (currentSearchQuery.isNotBlank()) {
-                        onSearchChanged("")
-                        focusManager.clearFocus(true)
-                    } else {
-                        navigateUp()
-                    }
-                },
-                navigationIcon = Icons.AutoMirrored.Default.ArrowBack,
+        trailingIcon = {
+            Icon(
+                imageVector = SvenskaIcons.Close,
+                contentDescription = stringResource(R.string.accessibility_search_remove_container_filter),
+                modifier = Modifier.size(InputChipDefaults.IconSize),
             )
-        },
-        actions = {
-            if (currentSearchQuery.isNotBlank()) {
-                IconButton(SvenskaIcons.Close, null) { onSearchChanged("") }
-            }
         },
     )
 }
@@ -374,7 +451,7 @@ data class SearchScreenNavArgs(
 @Composable
 private fun ToolbarPreviewEmpty() {
     SvenskaTheme {
-        SearchToolbar("", {}, {}, {})
+        SearchToolbar("", null, {}, {}, {}, {})
     }
 }
 
@@ -382,58 +459,80 @@ private fun ToolbarPreviewEmpty() {
 @Composable
 private fun ToolbarPreviewFilled() {
     SvenskaTheme {
-        SearchToolbar("asdf", {}, {}, {})
+        SearchToolbar("asdf", null, {}, {}, {}, {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ToolbarPreviewContainerFilter() {
+    SvenskaTheme {
+        SearchToolbar("asdf", "Chapter 1", {}, {}, {}, {})
+    }
+}
+
+@Preview
+@Composable
+private fun ToolbarPreviewLongContainerName() {
+    SvenskaTheme {
+        SearchToolbar("asdf", GeneratorConstants.LONG_STRING, {}, {}, {}, {})
     }
 }
 
 @Preview
 @Composable
 private fun SearchScreenPreviewEmpty() {
-    SvenskaTheme {
-        SearchScreen(
-            uiState = SearchUiState(
-                lastSearchedItems = listOf("abc", "def", "ghi"),
-            ),
-            vocabularyWithPoolStates = emptyList(),
-            currentSearchQuery = "",
-            onSearchChanged = {},
-            onSearch = {},
-            navigateUp = {},
-            navigateToEdit = {},
-            navigateToWordGroupScreen = {},
-            vocabularyListCallbacks = VocabularyListCallbacksFake,
-        )
-    }
+    SearchScreenPreview(lastSearchedItems = listOf("abc", "def", "ghi"))
+}
+
+@Preview
+@Composable
+private fun SearchScreenPreviewEmptyWithContainerFilter() {
+    SearchScreenPreview(lastSearchedItems = listOf("abc", "def", "ghi"), containerName = "Chapter 1")
 }
 
 @VisibleForTesting
 @PreviewLightDark
 @Composable
 private fun SearchScreenPreviewFilled() {
-    SvenskaTheme {
-        SearchScreen(
-            uiState = SearchUiState(),
-            vocabularyWithPoolStates = emptyList(),
-            currentSearchQuery = "abc",
-            onSearchChanged = {},
-            onSearch = {},
-            navigateUp = {},
-            navigateToEdit = {},
-            navigateToWordGroupScreen = {},
-            vocabularyListCallbacks = VocabularyListCallbacksFake,
-        )
-    }
+    SearchScreenPreview(searchQuery = "abc")
 }
 
 @VisibleForTesting
 @PreviewLightDark
 @Composable
 private fun SearchScreenPreviewFilledAndItemsAvailable() {
+    SearchScreenPreview(searchQuery = "abc", vocabularyWithPoolStates = vocabulariesWithPoolState())
+}
+
+@VisibleForTesting
+@PreviewLightDark
+@Composable
+private fun SearchScreenPreviewItemsAvailableWithContainerFilter() {
+    SearchScreenPreview(
+        searchQuery = "abc",
+        vocabularyWithPoolStates = vocabulariesWithPoolState(),
+        containerName = "Chapter 1",
+    )
+}
+
+/** Preview Helper */
+@VisibleForTesting
+@Composable
+private fun SearchScreenPreview(
+    searchQuery: String = "",
+    vocabularyWithPoolStates: List<VocabularyWithPoolState> = emptyList(),
+    lastSearchedItems: List<String> = emptyList(),
+    containerName: String? = null,
+) {
     SvenskaTheme {
         SearchScreen(
-            uiState = SearchUiState(),
-            vocabularyWithPoolStates = vocabulariesWithPoolState(),
-            currentSearchQuery = "abc",
+            uiState = SearchUiState(lastSearchedItems = lastSearchedItems),
+            vocabularyWithPoolStates = vocabularyWithPoolStates,
+            currentSearchQuery = searchQuery,
+            containerId = containerName?.let { 1 },
+            containerName = containerName,
+            onRemoveContainerFilter = {},
             onSearchChanged = {},
             onSearch = {},
             navigateUp = {},

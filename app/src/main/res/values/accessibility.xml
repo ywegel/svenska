@@ -13,6 +13,9 @@
     <string name="accessibility_vocabulary_pool_paused">Paused in the quiz pool</string>
     <string name="accessibility_vocabulary_pool_active">Learning, %1$d of %2$d parts unlocked</string>
 
+    <!-- Search -->
+    <string name="accessibility_search_remove_container_filter">Remove container filter</string>
+
     <!-- # AddEdit # -->
     <string name="accessibility_addEdit_navigate_word_group_info_screen">Navigate to WordGroups screen</string>
     <string name="accessibility_addEdit_gender_toggle">Gender %1$s, switch to %2$s</string>

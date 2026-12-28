@@ -23,7 +23,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -47,14 +49,28 @@ class SearchViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState = _uiState.asStateFlow()
 
-    private val containerId: Int? = savedStateHandle.navArgs<SearchScreenNavArgs>().containerId
+    private val _containerId = MutableStateFlow(savedStateHandle.navArgs<SearchScreenNavArgs>().containerId)
+
+    /** The container the search is limited to, or null for the global search in all containers */
+    val containerId = _containerId.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val containerName = _containerId
+        .mapLatest { id -> id?.let { containerRepository.getContainerById(it)?.name } }
+        .stateIn(
+            scope = viewModelScope,
+            started = WhileUiSubscribed,
+            initialValue = null,
+        )
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val vocabularyWithPoolStatesFlow = quizPoolRepository.withPoolStates(
-        _searchQuery.flatMapLatest { searchRepository.searchVocabularies(query = it, containerId = containerId) },
+        combine(_searchQuery, _containerId, ::Pair).flatMapLatest { (query, containerId) ->
+            searchRepository.searchVocabularies(query = query, containerId = containerId)
+        },
     ).stateIn(
         scope = viewModelScope,
         started = WhileUiSubscribed,
@@ -81,6 +97,13 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch(ioDispatcher) {
             userPreferencesManager.addLastSearchedItem(query)
         }
+    }
+
+    /**
+     * Switches the search source from one container to all containers.
+     **/
+    fun removeContainerFilter() {
+        _containerId.value = null
     }
 
     override fun onVocabularyClick(vocabulary: Vocabulary, showContainerInformation: Boolean) {

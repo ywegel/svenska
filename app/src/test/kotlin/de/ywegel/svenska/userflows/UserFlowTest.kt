@@ -27,6 +27,7 @@ import de.ywegel.svenska.userflows.robots.FreePracticeRobot
 import de.ywegel.svenska.userflows.robots.OverviewRobot
 import de.ywegel.svenska.userflows.robots.QuizRobot
 import de.ywegel.svenska.userflows.robots.QuizStartRobot
+import de.ywegel.svenska.userflows.robots.SearchRobot
 import de.ywegel.svenska.userflows.robots.SettingsRobot
 import de.ywegel.svenska.userflows.robots.VocabularyDetailRobot
 import de.ywegel.svenska.userflows.robots.WordGroupsRobot
@@ -196,6 +197,8 @@ abstract class UserFlowTest {
     protected fun vocabularyDetail(block: VocabularyDetailRobot.() -> Unit) = VocabularyDetailRobot(composeRule).block()
 
     protected fun addEdit(block: AddEditRobot.() -> Unit) = AddEditRobot(composeRule).block()
+
+    protected fun search(block: SearchRobot.() -> Unit) = SearchRobot(composeRule).block()
 
     protected fun settings(block: SettingsRobot.() -> Unit) = SettingsRobot(composeRule).block()
 
