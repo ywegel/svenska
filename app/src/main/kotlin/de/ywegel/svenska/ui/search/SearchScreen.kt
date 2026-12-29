@@ -431,6 +431,7 @@ private fun SearchTextField(
         onValueChange = onSearchChanged,
         modifier = Modifier
             .focusRequester(focusRequester)
+            .fillMaxWidth()
             .padding(horizontal = Spacings.s),
         textStyle = searchBarTextStyle(SvenskaTheme.colors.onSurface),
         decorationBox = { innerTextField ->
