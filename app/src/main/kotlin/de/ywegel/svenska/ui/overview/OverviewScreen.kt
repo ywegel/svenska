@@ -124,7 +124,7 @@ private fun OverviewScreen(
                 actions = {
                     IconButton(
                         icon = SvenskaIcons.Search,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.accessibility_general_toolbar_search),
                         onClick = navigateToSearch,
                     )
                 },

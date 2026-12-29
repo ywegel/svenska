@@ -97,11 +97,11 @@ class SvenskaRobot {
         assertShowsDescription("Waiting in the quiz pool")
     }
 
-    /** Types into the text field that has the focus, e.g. the answer field of the quiz. */
-    fun typeAnswer(answer: String) {
+    /** Types into the text field that has the focus, e.g. the answer field of the quiz or the search field. */
+    fun typeText(text: String) {
         checkNotNull(device.wait(Until.findObject(By.focused(true).clazz(EditText::class.java)), UI_TIMEOUT_MS)) {
             "Expected a focused text field, but none appeared within ${UI_TIMEOUT_MS}ms"
-        }.text = answer
+        }.text = text
     }
 
     /** Replaces the whole content of the text field that currently shows [currentText]. */

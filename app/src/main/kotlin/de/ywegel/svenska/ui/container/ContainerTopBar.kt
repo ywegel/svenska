@@ -42,7 +42,7 @@ fun ContainerTopBar(
                 )
                 IconButton(
                     icon = SvenskaIcons.Search,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.accessibility_general_toolbar_search),
                     onClick = navigateToSearch,
                 )
                 IconButton(

@@ -10,6 +10,8 @@ import assertk.assertions.doesNotContain
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import de.ywegel.svenska.data.model.Vocabulary
+import de.ywegel.svenska.data.model.containers
+import de.ywegel.svenska.data.model.vocabulary
 import de.ywegel.svenska.data.preferences.keys.SearchPreferenceKeys
 import de.ywegel.svenska.data.preferences.keys.addLastSearchedItem
 import de.ywegel.svenska.domain.ToggleVocabularyFavoriteUseCase
@@ -49,22 +51,36 @@ class SearchViewModelTest {
         fakeRepo = VocabularyRepositoryFake()
         fakePrefs = UserPreferencesManagerFake()
         fakeQuizPoolRepo = QuizPoolRepositoryFake()
-        viewModel = SearchViewModel(
-            savedStateHandle = SavedStateHandle(),
-            containerRepository = fakeRepo,
-            searchRepository = fakeRepo,
+        viewModel = createViewModel()
+    }
+
+    private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = SearchViewModel(
+        savedStateHandle = savedStateHandle,
+        containerRepository = fakeRepo,
+        searchRepository = fakeRepo,
+        quizPoolRepository = fakeQuizPoolRepo,
+        toggleVocabularyPoolUseCase = ToggleVocabularyPoolUseCase(
+            queueToPool = QueueToPoolUseCase(fakeQuizPoolRepo),
             quizPoolRepository = fakeQuizPoolRepo,
-            toggleVocabularyPoolUseCase = ToggleVocabularyPoolUseCase(
-                queueToPool = QueueToPoolUseCase(fakeQuizPoolRepo),
-                quizPoolRepository = fakeQuizPoolRepo,
-            ),
-            userPreferencesManager = fakePrefs,
+        ),
+        userPreferencesManager = fakePrefs,
+        ioDispatcher = testDispatcher,
+        toggleVocabularyFavoriteUseCase = ToggleVocabularyFavoriteUseCase(
+            repository = fakeRepo,
             ioDispatcher = testDispatcher,
-            toggleVocabularyFavoriteUseCase = ToggleVocabularyFavoriteUseCase(
-                repository = fakeRepo,
-                ioDispatcher = testDispatcher,
+        ),
+    )
+
+    /** The search opened from inside container 1, with a matching word in container 1 and in container 2. */
+    private fun createContainerSearch(): SearchViewModel {
+        fakeRepo = VocabularyRepositoryFake(
+            initialVocabulary = listOf(
+                vocabulary(id = 1, word = "hund", containerId = 1),
+                vocabulary(id = 2, word = "hundra", containerId = 2),
             ),
+            initialContainers = containers(),
         )
+        return createViewModel(SavedStateHandle(mapOf("containerId" to 1)))
     }
 
     @AfterEach
@@ -144,6 +160,56 @@ class SearchViewModelTest {
 
             val result = awaitItem()
             expectThat(result.single().vocabulary.word).isEqualTo("hund")
+        }
+    }
+
+    @Test
+    fun `search from a container only finds words of this container`() = runTest(testDispatcher) {
+        // Given
+        viewModel = createContainerSearch()
+
+        // When
+        viewModel.updateSearchQuery("hund")
+
+        // Then
+        viewModel.vocabularyWithPoolStatesFlow.test {
+            expectThat(awaitItem()).isEmpty()
+            expectThat(awaitItem().map { it.vocabulary.id }).containsExactly(1)
+        }
+    }
+
+    @Test
+    fun `removeContainerFilter searches in all containers and keeps the query`() = runTest(testDispatcher) {
+        // Given
+        viewModel = createContainerSearch()
+        viewModel.updateSearchQuery("hund")
+
+        viewModel.vocabularyWithPoolStatesFlow.test {
+            skipItems(2) // initial state and the words of the container
+
+            // When
+            viewModel.removeContainerFilter()
+
+            // Then
+            expectThat(awaitItem().map { it.vocabulary.id }).containsExactly(1, 2)
+            expectThat(viewModel.searchQuery.value).isEqualTo("hund")
+        }
+    }
+
+    @Test
+    fun `containerName is the name of the container until the filter is removed`() = runTest(testDispatcher) {
+        // Given
+        viewModel = createContainerSearch()
+
+        viewModel.containerName.test {
+            expectThat(awaitItem()).isEqualTo(null)
+            expectThat(awaitItem()).isEqualTo("Chapter 1")
+
+            // When
+            viewModel.removeContainerFilter()
+
+            // Then
+            expectThat(awaitItem()).isEqualTo(null)
         }
     }
 

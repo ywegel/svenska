@@ -6,8 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +20,6 @@ import de.ywegel.svenska.ui.detail.VocabularyDetailState
 import de.ywegel.svenska.ui.overview.VocabularyListItem
 import de.ywegel.svenska.ui.theme.Spacings
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VocabularyList(
     vocabularies: List<VocabularyWithPoolState>,
@@ -30,6 +30,7 @@ fun VocabularyList(
     navigateToWordGroupScreen: () -> Unit,
     vocabularyListCallbacks: VocabularyListCallbacks,
     vocabularyDetailState: VocabularyDetailState = VocabularyDetailState.Hidden,
+    listState: LazyListState = rememberLazyListState(),
     headerItems: (LazyListScope.() -> Unit)? = null,
     footerItems: (LazyListScope.() -> Unit)? = null,
 ) {
@@ -42,6 +43,7 @@ fun VocabularyList(
                     mod.nestedScroll(behavior.nestedScrollConnection)
                 } ?: mod
             },
+        state = listState,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(Spacings.xs),
     ) {
