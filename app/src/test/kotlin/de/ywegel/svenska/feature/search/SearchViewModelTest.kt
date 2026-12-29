@@ -9,6 +9,7 @@ import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.doesNotContain
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
+import de.ywegel.svenska.data.model.OnlineSearchType
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.containers
 import de.ywegel.svenska.data.model.vocabulary
@@ -226,6 +227,14 @@ class SearchViewModelTest {
 
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `observePreferences updates the online search type`() = runTest(testDispatcher) {
+        fakePrefs.update(SearchPreferenceKeys.OnlineRedirectType, OnlineSearchType.Pons)
+        advanceUntilIdle()
+
+        expectThat(viewModel.uiState.value.onlineSearchType).isEqualTo(OnlineSearchType.Pons)
     }
 
     @Test
