@@ -81,7 +81,7 @@ class SmokeTest {
         robot.assertShows("snygg")
         robot.tap("Got it")
         robot.assertShows("SV → DE")
-        robot.typeAnswer("pretty")
+        robot.typeText("pretty")
         robot.tap("Check")
         robot.assertShows("Good")
         robot.tap("Next")
@@ -112,6 +112,28 @@ class SmokeTest {
         robot.assertShows("Smoke Chapter A")
         robot.assertShows("vacker")
         robot.assertGone("snygg")
+    }
+
+    @Test
+    fun searchInAContainerFindsWordsOfAllContainersOnceItsFilterIsRemoved() {
+        // Given
+        robot.clearDataAndSkipToContainers()
+        robot.importSmokeVocabulary()
+        robot.tap("Smoke Chapter A")
+        robot.assertGone("Svensk ordbok")
+        robot.tapDescription("Search")
+        robot.typeText("to")
+        robot.assertShows("Smoke Chapter A")
+        robot.assertShows("to move")
+        robot.assertGone("to consider")
+
+        // When
+        robot.tapDescription("Remove container filter")
+
+        // Then
+        robot.assertShows("to consider")
+        robot.assertShows("to move")
+        robot.assertGone("Smoke Chapter A")
     }
 
     @Test
