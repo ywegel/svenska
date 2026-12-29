@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -18,20 +17,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowOutward
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -47,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -56,6 +59,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -71,12 +76,12 @@ import com.ramcosta.composedestinations.generated.destinations.WordGroupsScreenD
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.GeneratorConstants
+import de.ywegel.svenska.data.model.OnlineSearchType
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.VocabularyWithPoolState
 import de.ywegel.svenska.data.model.vocabulariesWithPoolState
 import de.ywegel.svenska.navigation.SvenskaGraph
 import de.ywegel.svenska.navigation.transitions.LateralTransition
-import de.ywegel.svenska.ui.common.HorizontalSpacerM
 import de.ywegel.svenska.ui.common.IconButton
 import de.ywegel.svenska.ui.common.NavigationIconButton
 import de.ywegel.svenska.ui.common.rememberColumnScaffoldInsets
@@ -218,19 +223,19 @@ private fun ItemList(
             vocabularyDetailState = uiState.detailViewState,
             listState = listState,
             headerItems = {
-                if (uiState.showOnlineRedirectFirst && uiState.onlineRedirectUrl != null) {
+                if (uiState.showOnlineRedirectFirst && uiState.onlineSearchType != null) {
                     item {
-                        OnlineRedirectItem {
-                            onOnlineRedirectClicked(uiState.onlineRedirectUrl, searchQuery)
+                        OnlineRedirectItem(uiState.onlineSearchType) {
+                            onOnlineRedirectClicked(uiState.onlineSearchType.toUrl(), searchQuery)
                         }
                     }
                 }
             },
             footerItems = {
-                if (!uiState.showOnlineRedirectFirst && uiState.onlineRedirectUrl != null) {
+                if (!uiState.showOnlineRedirectFirst && uiState.onlineSearchType != null) {
                     item {
-                        OnlineRedirectItem {
-                            onOnlineRedirectClicked(uiState.onlineRedirectUrl, searchQuery)
+                        OnlineRedirectItem(uiState.onlineSearchType) {
+                            onOnlineRedirectClicked(uiState.onlineSearchType.toUrl(), searchQuery)
                         }
                     }
                 }
@@ -262,53 +267,70 @@ private fun EmptySearchScreen(
     uiState: SearchUiState,
     onRecentSearchedClicked: (String) -> Unit = {},
 ) {
-    Column(modifier = Modifier.padding(outerPadding)) {
-        uiState.lastSearchedItems.forEach { lastSearch ->
-            LastSearchedItem(lastSearch, onRecentSearchedClicked)
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(outerPadding),
+    ) {
+        if (uiState.lastSearchedItems.isEmpty()) {
+            Text(
+                text = stringResource(R.string.search_no_searches),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(horizontal = Spacings.m, vertical = Spacings.l)
+                    .fillMaxWidth(),
+            )
+        } else {
+            LastSearchedHeader()
+            uiState.lastSearchedItems.forEach { lastSearch ->
+                LastSearchedItem(lastSearch, onRecentSearchedClicked)
+            }
         }
-    }
-    if (uiState.lastSearchedItems.isEmpty()) {
-        Text(
-            text = stringResource(R.string.search_no_searches),
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(horizontal = Spacings.m, vertical = Spacings.l)
-                .fillMaxWidth(),
-        )
     }
 }
 
 @Composable
-private fun LastSearchedItem(query: String, onItemClick: (String) -> Unit) {
-    Row(
+fun LastSearchedHeader() {
+    Text(
+        text = stringResource(R.string.search_recent_searches),
+        style = SvenskaTheme.typography.titleSmall,
+        color = SvenskaTheme.colors.onSurfaceVariant,
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onItemClick(query) }
-            .padding(vertical = Spacings.s, horizontal = Spacings.m),
+            .padding(start = Spacings.m, end = Spacings.m, top = Spacings.m, bottom = Spacings.xs)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun LastSearchedItem(query: String, onItemClick: (String) -> Unit) {
+    ListItem(
+        modifier = Modifier.clickable { onItemClick(query) },
+        leadingContent = { Icon(SvenskaIcons.History, null) },
     ) {
-        Icon(SvenskaIcons.History, null)
-        HorizontalSpacerM()
         Text(query)
     }
 }
 
 @Composable
-private fun OnlineRedirectItem(onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
+private fun OnlineRedirectItem(onlineSearchType: OnlineSearchType, onClick: () -> Unit) {
+    ListItem(
         modifier = Modifier
-            .padding(horizontal = Spacings.xs)
-            .padding(bottom = Spacings.m),
+            .padding(bottom = Spacings.m)
+            .clip(SvenskaTheme.shapes.small)
+            .clickable(onClick = onClick),
+        leadingContent = { Icon(SvenskaIcons.Language, null) },
+        trailingContent = { Icon(SvenskaIcons.ArrowOutward, null) },
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(Spacings.m),
-        ) {
-            Text("Search online", Modifier.weight(1f))
-            Icon(SvenskaIcons.ArrowOutward, null)
-        }
+        Text(onlineSearchType.searchLabel())
     }
+}
+
+/** A custom url has no name */
+@ReadOnlyComposable
+@Composable
+private fun OnlineSearchType.searchLabel(): String = when (this) {
+    is OnlineSearchType.Custom -> stringResource(R.string.search_online)
+    else -> stringResource(R.string.search_online_provider, userFacingTitle())
 }
 
 @Composable
@@ -409,6 +431,7 @@ private fun SearchTextField(
         onValueChange = onSearchChanged,
         modifier = Modifier
             .focusRequester(focusRequester)
+            .fillMaxWidth()
             .padding(horizontal = Spacings.s),
         textStyle = searchBarTextStyle(SvenskaTheme.colors.onSurface),
         decorationBox = { innerTextField ->
@@ -481,6 +504,12 @@ private fun ToolbarPreviewLongContainerName() {
 
 @Preview
 @Composable
+private fun SearchScreenPreviewNoSearches() {
+    SearchScreenPreview()
+}
+
+@Preview
+@Composable
 private fun SearchScreenPreviewEmpty() {
     SearchScreenPreview(lastSearchedItems = listOf("abc", "def", "ghi"))
 }
@@ -527,7 +556,7 @@ private fun SearchScreenPreview(
 ) {
     SvenskaTheme {
         SearchScreen(
-            uiState = SearchUiState(lastSearchedItems = lastSearchedItems),
+            uiState = SearchUiState(lastSearchedItems = lastSearchedItems, onlineSearchType = OnlineSearchType.DictCC),
             vocabularyWithPoolStates = vocabularyWithPoolStates,
             currentSearchQuery = searchQuery,
             containerId = containerName?.let { 1 },
@@ -545,8 +574,8 @@ private fun SearchScreenPreview(
 
 @Preview
 @Composable
-private fun OnlineRedirectItemPreview() {
+private fun OnlineRedirectItemCustomUrlPreview() {
     SvenskaTheme {
-        OnlineRedirectItem {}
+        OnlineRedirectItem(OnlineSearchType.Custom("https://example.com/?q=")) {}
     }
 }

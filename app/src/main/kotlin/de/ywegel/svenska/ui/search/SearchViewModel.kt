@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.ywegel.svenska.data.ContainerRepository
 import de.ywegel.svenska.data.QuizPoolRepository
 import de.ywegel.svenska.data.SearchRepository
+import de.ywegel.svenska.data.model.OnlineSearchType
 import de.ywegel.svenska.data.model.Vocabulary
 import de.ywegel.svenska.data.model.quiz.VocabularyPoolState
 import de.ywegel.svenska.data.preferences.UserPreferencesManager
@@ -161,7 +162,7 @@ class SearchViewModel @Inject constructor(
         launch {
             userPreferencesManager.flow(SearchPreferenceKeys.OnlineRedirectType).collect { value ->
                 _uiState.update {
-                    it.copy(onlineRedirectUrl = value.toUrl())
+                    it.copy(onlineSearchType = value)
                 }
             }
         }
@@ -171,6 +172,6 @@ class SearchViewModel @Inject constructor(
 data class SearchUiState(
     val lastSearchedItems: List<String> = emptyList(),
     val showOnlineRedirectFirst: Boolean = false,
-    val onlineRedirectUrl: String? = null,
+    val onlineSearchType: OnlineSearchType? = null,
     val detailViewState: VocabularyDetailState = VocabularyDetailState.Hidden,
 )

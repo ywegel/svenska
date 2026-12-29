@@ -111,6 +111,9 @@
     <!-- # Search # -->
     <string name="search_search_label">Search</string>
     <string name="search_no_searches">No searches yet</string>
+    <string name="search_recent_searches">Recent searches</string>
+    <string name="search_online">Search online</string>
+    <string name="search_online_provider">Search on %1$s</string>
 
     <string name="search_uri_parsing_error">URL could not be handled by the system</string>
     <string name="search_base_url_dict_cc">DictCC</string>

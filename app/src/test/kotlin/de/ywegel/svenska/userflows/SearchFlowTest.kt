@@ -2,6 +2,7 @@ package de.ywegel.svenska.userflows
 
 import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import dagger.hilt.android.testing.HiltAndroidTest
+import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.VocabularyContainer
 import de.ywegel.svenska.data.model.WordGroup
 import org.junit.Test
@@ -75,6 +76,34 @@ class SearchFlowTest : UserFlowTest() {
             assertWordIsVisible("hund1")
             assertNoContainerFilter()
         }
+    }
+
+    @Test
+    fun `a submitted search can be repeated from the recent searches`() {
+        // Given
+        launchApp(SearchScreenDestination(containerId = null))
+        search {
+            enterQuery("hund")
+            submitQuery()
+            pressBack() // clears the query
+            assertRecentSearchIsShown("hund")
+        }
+
+        // When
+        search { clickRecentSearch("hund") }
+
+        // Then
+        search { assertQueryIs("hund") }
+    }
+
+    @Test
+    fun `the online search names its provider`() {
+        // When
+        launchApp(SearchScreenDestination(containerId = null))
+        search { enterQuery("hund") }
+
+        // Then
+        search { assertOnlineSearchIsShown(R.string.search_base_url_dict_cc) }
     }
 
     /** "hundra" in the first container is above "hund1" to "hund30" of the returned second one in a global search. */
