@@ -1,12 +1,10 @@
 package de.ywegel.svenska.ui.common
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -17,15 +15,20 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun rememberColumnScaffoldInsets(paddingValues: PaddingValues, topPadding: Dp = 0.dp): PaddingValues {
-    val layoutDirection = LocalLayoutDirection.current
+    return remember(paddingValues, topPadding) { ColumnScaffoldInsets(paddingValues, topPadding) }
+}
 
-    return remember(paddingValues, layoutDirection) {
-        PaddingValues(
-            top = paddingValues.calculateTopPadding() + topPadding,
-            start = paddingValues.calculateStartPadding(layoutDirection),
-            end = paddingValues.calculateEndPadding(layoutDirection),
-            // 0 to allow drawing behind the navbar. A spacer is added at the end of the Column
-            bottom = 0.dp,
-        )
-    }
+// Delegates instead of copying: Scaffold's padding values are state-backed and change later (e.g. the top bar height).
+private class ColumnScaffoldInsets(private val scaffoldPadding: PaddingValues, private val topPadding: Dp) :
+    PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+        scaffoldPadding.calculateLeftPadding(layoutDirection)
+
+    override fun calculateTopPadding(): Dp = scaffoldPadding.calculateTopPadding() + topPadding
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+        scaffoldPadding.calculateRightPadding(layoutDirection)
+
+    // 0 to allow drawing behind the navbar. A spacer is added at the end of the Column
+    override fun calculateBottomPadding(): Dp = 0.dp
 }
