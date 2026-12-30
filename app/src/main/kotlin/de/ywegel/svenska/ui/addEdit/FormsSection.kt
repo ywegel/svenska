@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import de.ywegel.svenska.BuildConfig
@@ -227,6 +229,7 @@ private fun FormsList(uiState: AddEditUiState, callbacks: AddEditVocabularyCallb
                                 prefix = wordInput.prefix,
                                 suffix = wordInput.suffix,
                                 onFormChange = { callbacks.updateWrittenForm(index, it) },
+                                imeAction = if (index == uiState.forms.lastIndex) ImeAction.Done else ImeAction.Next,
                             )
                         } else {
                             Text(
@@ -306,7 +309,13 @@ private fun FormRow(label: String, content: @Composable () -> Unit) {
  * An underlined inline field instead of a TextField, so the rows keep the height of the built forms.
  */
 @Composable
-private fun WrittenOutForm(form: String, prefix: String, suffix: String, onFormChange: (String) -> Unit) {
+private fun WrittenOutForm(
+    form: String,
+    prefix: String,
+    suffix: String,
+    onFormChange: (String) -> Unit,
+    imeAction: ImeAction,
+) {
     val affixStyle = SvenskaTheme.typography.bodyLarge.copy(color = SvenskaTheme.colors.onSurfaceVariant)
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -319,6 +328,7 @@ private fun WrittenOutForm(form: String, prefix: String, suffix: String, onFormC
             value = form,
             onValueChange = onFormChange,
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = imeAction),
             textStyle = SvenskaTheme.typography.bodyLarge.copy(color = SvenskaTheme.colors.onSurface),
             cursorBrush = SolidColor(SvenskaTheme.colors.primary),
             interactionSource = interactionSource,

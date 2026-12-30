@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import de.ywegel.svenska.R
 import de.ywegel.svenska.data.model.Gender
@@ -37,7 +40,12 @@ private val GenderToggleWidth = 76.dp
 private val TextFieldLabelOffset = 8.dp
 
 @Composable
-fun WordSection(uiState: AddEditUiState, callbacks: AddEditVocabularyCallbacks, modifier: Modifier = Modifier) {
+fun WordSection(
+    uiState: AddEditUiState,
+    callbacks: AddEditVocabularyCallbacks,
+    onWordNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val wordInput = uiState.wordInput
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacings.m)) {
@@ -63,6 +71,9 @@ fun WordSection(uiState: AddEditUiState, callbacks: AddEditVocabularyCallbacks, 
                     }
                     Text(stringResource(supportingText))
                 },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(onNext = { onWordNext() }),
             )
         }
 
