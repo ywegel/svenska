@@ -37,6 +37,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -183,9 +185,17 @@ private fun AddEditContent(
         )
 
         val sectionModifier = Modifier.padding(horizontal = Spacings.m)
-        WordSection(uiState, callbacks, sectionModifier)
+        val translationFocusRequester = remember { FocusRequester() }
+        WordSection(
+            uiState = uiState,
+            callbacks = callbacks,
+            onWordNext = { translationFocusRequester.requestFocus() },
+            modifier = sectionModifier,
+        )
         OutlinedTextField(
-            modifier = sectionModifier.fillMaxWidth(),
+            modifier = sectionModifier
+                .fillMaxWidth()
+                .focusRequester(translationFocusRequester),
             value = uiState.translation,
             onValueChange = callbacks::updateTranslation,
             label = { Text(stringResource(R.string.addEdit_label_translation)) },
