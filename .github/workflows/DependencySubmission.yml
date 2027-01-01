@@ -34,3 +34,7 @@ jobs:
         with:
           cache-read-only: true
           dependency-graph: generate-and-submit
+        env:
+          # Only what ships in the app. Dependabot can't update the transitive dependencies of build tools
+          # (AGP, lint, ktlint, KSP), so its security update job fails for every alert on them.
+          DEPENDENCY_GRAPH_INCLUDE_CONFIGURATIONS: releaseRuntimeClasspath
